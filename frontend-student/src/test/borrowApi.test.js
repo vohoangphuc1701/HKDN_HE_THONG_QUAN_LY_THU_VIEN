@@ -100,4 +100,19 @@ describe('borrowApi (TV3 Student Frontend)', () => {
     const fallback = await borrowApi.getMyFines();
     expect(fallback).toEqual([]);
   });
+
+  it('fail-closed: chặn mượn khi không thể xác minh nợ phạt hoặc danh sách mượn từ backend', async () => {
+    axiosClient.get.mockImplementation((url) => {
+      if (url === '/operations/fines/my-fines') {
+        return Promise.reject(new Error('Network Error'));
+      }
+      return Promise.resolve({ data: [] });
+    });
+
+    const result = await borrowApi.checkStudentBorrowEligibility({ addingCount: 1 });
+
+    expect(result.eligible).toBe(false);
+    expect(result.verificationFailed).toBe(true);
+    expect(result.reason).toContain('BR01');
+  });
 });

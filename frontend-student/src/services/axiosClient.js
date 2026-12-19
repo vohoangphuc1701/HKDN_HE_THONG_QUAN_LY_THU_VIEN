@@ -53,6 +53,9 @@ axiosClient.interceptors.response.use(
           localStorage.removeItem('token');
           localStorage.removeItem('accessToken');
           localStorage.removeItem('user');
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new Event('uth-auth-changed'));
+          }
           // Nếu không đang ở trang đăng nhập/đăng ký (tránh điều hướng trong môi trường test)
           if (
             typeof window !== 'undefined' &&
@@ -80,14 +83,28 @@ axiosClient.interceptors.response.use(
           console.error(`[AxiosClient] HTTP Error ${status}:`, data?.message || error.message);
       }
 
-      // Trả về lỗi đã chuẩn hóa từ Backend nếu có
-      return Promise.reject(data || error);
+      // Trả về lỗi đã chuẩn hóa từ Backend nhưng vẫn giữ status / response để caller kiểm tra chính xác
+      if (data && typeof data === 'object' && !Array.isArray(data)) {
+        const normalizedError = {
+          ...data,
+          status: data.status ?? status,
+          isNetworkError: false,
+        };
+        Object.defineProperty(normalizedError, 'response', {
+          value: error.response,
+          enumerable: false,
+          configurable: true,
+        });
+        return Promise.reject(normalizedError);
+      }
+      return Promise.reject(error);
     }
 
     // Lỗi mạng hoặc server không phản hồi
     console.error('[AxiosClient] Lỗi kết nối mạng (Network Error):', error.message);
     return Promise.reject({
       success: false,
+      isNetworkError: true,
       message: 'Không thể kết nối đến máy chủ thư viện. Vui lòng kiểm tra lại đường truyền!',
     });
   }

@@ -45,18 +45,34 @@ export default function ReturnQrModal({ isOpen = false, onClose, order = null })
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
 
+  const activeTab = tabChoice && tabChoice.orderKey === orderKey ? tabChoice.tab : defaultTab;
+  const setActiveTab = (tab) => setTabChoice({ orderKey, tab });
+
   useEffect(() => {
     if (isOpen && order) {
-      setActiveTab(order.mode === 'return' ? 'return' : 'pickup');
+      setTabChoice({
+        orderKey: `${order?.mode || ''}:${order?.code || order?.orderCode || ''}`,
+        tab: order.mode === 'return' ? 'return' : 'pickup',
+      });
       setConfirmCancel(false);
       setIsCancelling(false);
     }
   }, [isOpen, order]);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        if (isFullScreen) setIsFullScreen(false);
+        else if (onClose) onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, isFullScreen, onClose]);
+
   if (!isOpen || !order) return null;
 
-  const activeTab = tabChoice && tabChoice.orderKey === orderKey ? tabChoice.tab : defaultTab;
-  const setActiveTab = (tab) => setTabChoice({ orderKey, tab });
   const isPickup = activeTab === 'pickup';
 
   const currentStudent = getStoredStudentProfile();
@@ -99,27 +115,18 @@ export default function ReturnQrModal({ isOpen = false, onClose, order = null })
 
   const handleDownloadQr = () => {
     if (typeof document === 'undefined') return;
-    if (order.qrCodeBase64) {
-      const link = document.createElement('a');
-      link.href = order.qrCodeBase64.startsWith('data:')
-        ? order.qrCodeBase64
-        : `data:image/png;base64,${order.qrCodeBase64}`;
-      link.download = `qr-${currentCode}.png`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+    if (!order.qrCodeBase64) {
+      handleCopyCode();
       return;
     }
-    const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="300" height="300" style="background:#fff;color:#0f172a"><rect width="100" height="100" fill="#fff"/><rect x="5" y="5" width="28" height="28" fill="none" stroke="#0f172a" stroke-width="6" rx="3"/><rect x="12" y="12" width="14" height="14" fill="#0f172a"/><rect x="67" y="5" width="28" height="28" fill="none" stroke="#0f172a" stroke-width="6" rx="3"/><rect x="74" y="12" width="14" height="14" fill="#0f172a"/><rect x="5" y="67" width="28" height="28" fill="none" stroke="#0f172a" stroke-width="6" rx="3"/><rect x="12" y="74" width="14" height="14" fill="#0f172a"/><rect x="42" y="42" width="16" height="16" fill="${ui.themeColor}"/></svg>`;
-    const blob = new Blob([svgContent], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.href = url;
-    link.download = `qr-${currentCode}.svg`;
+    link.href = order.qrCodeBase64.startsWith('data:')
+      ? order.qrCodeBase64
+      : `data:image/png;base64,${order.qrCodeBase64}`;
+    link.download = `qr-${currentCode}.png`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    URL.revokeObjectURL(url);
   };
 
   // Cấu hình giao diện theo tab
@@ -147,35 +154,26 @@ export default function ReturnQrModal({ isOpen = false, onClose, order = null })
         tipText: 'Đưa mã QR này cho thủ thư tiếp nhận để kiểm tra tình trạng sách và hoàn tất trả.',
       };
 
-  // Render SVG QR UTH dự phòng (vector siêu nét, quét nhạy)
-  const renderQrSvg = (codeStr, accentColor) => (
-    <svg className="w-full h-full text-slate-900" viewBox="0 0 100 100" fill="currentColor">
-      {/* 3 góc định vị chuẩn QR */}
-      <rect x="5" y="5" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="6" rx="3" />
-      <rect x="12" y="12" width="14" height="14" />
-      <rect x="67" y="5" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="6" rx="3" />
-      <rect x="74" y="12" width="14" height="14" />
-      <rect x="5" y="67" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="6" rx="3" />
-      <rect x="12" y="74" width="14" height="14" />
-
-      {/* Dữ liệu ma trận QR */}
-      <rect x="38" y="10" width="8" height="8" />
-      <rect x="50" y="8" width="6" height="6" />
-      <rect x="10" y="38" width="8" height="8" />
-      <rect x="22" y="45" width="6" height="6" />
-      <rect x="42" y="42" width="16" height="16" fill={accentColor} />
-      <rect x="65" y="38" width="8" height="8" />
-      <rect x="80" y="48" width="6" height="6" />
-      <rect x="38" y="65" width="8" height="8" />
-      <rect x="52" y="70" width="8" height="8" />
-      <rect x="70" y="65" width="10" height="8" />
-      <rect x="85" y="80" width="8" height="8" />
-      <rect x="48" y="85" width="6" height="6" />
-    </svg>
+  // Khi chưa có mã QR thật (Base64) từ Backend, hiển thị hộp thông báo thay vì vẽ QR giả không quét được
+  const renderQrSvg = () => (
+    <div className="w-full h-full flex flex-col items-center justify-center p-3 text-center bg-slate-50 rounded-lg border border-dashed border-slate-300 gap-2">
+      <QrCode className="w-10 h-10 text-slate-400" />
+      <span className="text-[11px] font-bold text-slate-700 leading-tight">
+        Chưa có ảnh QR từ máy chủ
+      </span>
+      <span className="text-[10px] text-slate-500 leading-snug">
+        Vui lòng đọc mã giao dịch bên dưới cho thủ thư
+      </span>
+    </div>
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 select-none animate-in fade-in duration-200">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={ui.headingTitle}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 select-none animate-in fade-in duration-200"
+    >
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-slate-950/75 backdrop-blur-xs transition-opacity"
@@ -347,8 +345,9 @@ export default function ReturnQrModal({ isOpen = false, onClose, order = null })
                 <button
                   type="button"
                   onClick={handleDownloadQr}
-                  className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-[#00666B] text-[11px] font-semibold flex items-center gap-1 cursor-pointer shadow-2xs hover:bg-slate-50"
-                  title="Tải ảnh mã QR"
+                  disabled={!order.qrCodeBase64}
+                  className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-[#00666B] text-[11px] font-semibold flex items-center gap-1 cursor-pointer shadow-2xs hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  title={order.qrCodeBase64 ? 'Tải ảnh mã QR' : 'Chưa có ảnh QR từ máy chủ để tải xuống'}
                 >
                   <Download className="w-3 h-3 text-slate-400" />
                   <span>Tải QR</span>

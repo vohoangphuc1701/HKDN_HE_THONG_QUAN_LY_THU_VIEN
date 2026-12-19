@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
   Trash2,
@@ -388,7 +388,7 @@ export default function CartDrawerMobile({
                     ? 'Tối đa 20 cuốn/đợt · Miễn phí cho sinh viên UTH'
                     : remainingSlots > 0
                     ? `Còn thêm được ${remainingSlots} cuốn · Giữ đơn 48h tại quầy`
-                    : 'Đã đạt hạn mức tối đa 20 cuốn (Quy định BR01)'}
+                    : 'Đã đạt hạn mức tối đa 20 cuốn'}
                 </p>
               </div>
             </div>
@@ -420,7 +420,7 @@ export default function CartDrawerMobile({
             </div>
           </div>
 
-          {/* Thanh đo hạn mức 20 cuốn BR01 siêu gọn */}
+          {/* Thanh đo hạn mức 20 cuốn siêu gọn */}
           <div className="h-1.5 w-full rounded-full bg-white/20 overflow-hidden mt-3">
             <div
               className="h-full bg-amber-400 rounded-full transition-all duration-300"
@@ -804,7 +804,7 @@ export default function CartDrawerMobile({
                     <span>Ngày hẹn đến quầy</span>
                   </span>
                   <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
-                    Giữ đơn 48h (BR05)
+                    Giữ đơn 48h
                   </span>
                 </div>
 
@@ -919,7 +919,7 @@ export default function CartDrawerMobile({
                   <div className="px-3.5 pb-3 pt-1 text-[11px] text-teal-950/90 space-y-1 border-t border-teal-200/50">
                     <p>• Thủ thư soạn sẵn sách vào khay chờ trước khung giờ hẹn.</p>
                     <p>• Thời hạn mượn tiêu chuẩn 45 ngày, gia hạn online tối đa 2 lần (+7 ngày/lần).</p>
-                    <p>• Đơn tự động hủy để hoàn kho nếu quá 48h không đến nhận (BR05).</p>
+                    <p>• Đơn tự động hủy để hoàn kho nếu quá 48h không đến nhận.</p>
                   </div>
                 )}
               </div>

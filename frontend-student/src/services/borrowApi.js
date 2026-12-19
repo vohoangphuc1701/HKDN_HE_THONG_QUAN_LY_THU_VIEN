@@ -57,15 +57,19 @@ export const borrowApi = {
         orderCode: result.orderCode,
         status: result.status || 'NEW',
         pickupDate: result.pickupDate || pickupDate,
+        expectedDueDate: result.expectedDueDate || null,
         qrCodeBase64: result.qrCodeBase64,
         books: result.books || [],
         message: result.message || 'Đặt mượn sách thành công! Vui lòng lưu mã QR để nhận sách tại quầy.',
       };
     } catch (error) {
-      console.warn('[borrowApi.createBorrowOrder] Lỗi từ Backend, xử lý chế độ dự phòng:', error.message || error);
+      console.warn('[borrowApi.createBorrowOrder] Lỗi từ Backend, xử lý chế độ dự phòng:', error?.message || error);
 
       // Nếu lỗi trả về từ máy chủ là lỗi nghiệp vụ (ví dụ có nợ phạt hoặc hết sách), quăng lỗi ra UI
-      if (error?.message && !error.message.includes('kết nối đến máy chủ')) {
+      const isNetworkFailure =
+        error?.isNetworkError === true ||
+        Boolean(error?.message && error.message.includes('kết nối đến máy chủ'));
+      if (!isNetworkFailure) {
         throw error;
       }
 
@@ -73,6 +77,10 @@ export const borrowApi = {
       const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
       const randomPart = Math.floor(1000 + Math.random() * 9000);
       const mockOrderCode = `OD-${datePart}-${randomPart}`;
+      const expectedDue = new Date(`${pickupDate}T00:00:00`);
+      if (!Number.isNaN(expectedDue.getTime())) {
+        expectedDue.setDate(expectedDue.getDate() + 45);
+      }
 
       return {
         success: true,
@@ -80,6 +88,9 @@ export const borrowApi = {
         orderCode: mockOrderCode,
         status: 'NEW',
         pickupDate,
+        expectedDueDate: !Number.isNaN(expectedDue.getTime())
+          ? expectedDue.toISOString().split('T')[0]
+          : null,
         note,
         qrCodeBase64: null, // Sẽ render bằng thư viện SVG/Canvas trên UI nếu chưa có base64
         books: bookIds.map((id) => ({ id })),
@@ -103,6 +114,8 @@ export const borrowApi = {
 
     let unpaidFines = [];
     let activeLoans = [];
+    let finesCheckFailed = false;
+    let loansCheckFailed = false;
 
     try {
       // 1. Kiểm tra nợ phạt sinh viên
@@ -112,7 +125,8 @@ export const borrowApi = {
         unpaidFines = fineData.filter((f) => f.status === 'UNPAID');
       }
     } catch (error) {
-      console.warn('[borrowApi.checkEligibility] Không thể lấy danh sách phạt:', error.message);
+      finesCheckFailed = true;
+      console.warn('[borrowApi.checkEligibility] Không thể lấy danh sách phạt:', error?.message);
     }
 
     try {
@@ -123,11 +137,25 @@ export const borrowApi = {
         activeLoans = loansData.filter((l) => l.status === 'BORROWING' || l.status === 'OVERDUE');
       }
     } catch (error) {
-      console.warn('[borrowApi.checkEligibility] Không thể lấy danh sách mượn:', error.message);
+      loansCheckFailed = true;
+      console.warn('[borrowApi.checkEligibility] Không thể lấy danh sách mượn:', error?.message);
     }
 
     const activeBorrowCount = activeLoans.length;
     const remainingQuota = Math.max(0, MAX_BOOKS_PER_STUDENT - activeBorrowCount);
+
+    // Fail-closed: không cho qua bước kiểm tra BR01 nếu không xác minh được nợ phạt hoặc hạn mức
+    if (finesCheckFailed || loansCheckFailed) {
+      return {
+        eligible: false,
+        verificationFailed: true,
+        unpaidFines,
+        activeBorrowCount,
+        remainingQuota,
+        reason:
+          'Không thể xác minh tình trạng nợ phạt và hạn mức mượn sách từ hệ thống (BR01). Vui lòng thử lại khi kết nối máy chủ ổn định.',
+      };
+    }
 
     // Kiểm tra nợ phạt (Backend Fine entity dùng trường totalAmount)
     if (unpaidFines.length > 0) {

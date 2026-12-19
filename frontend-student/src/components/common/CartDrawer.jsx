@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import {
   X,
   Trash2,
@@ -18,7 +18,7 @@ import borrowApi from '../../services/borrowApi';
 /**
  * CartDrawer - Ngăn kéo giỏ mượn sách & Lên lịch hẹn nhận tài liệu Pick & Go
  * Thiết kế chuẩn Impeccable Bolder: Nổi khối xúc giác, đồng bộ nhận diện UTH Academic Teal,
- * trực quan hóa hạn mức 20 cuốn (BR01), cam kết quầy nhanh chóng và bộ chọn cơ sở tương tác cao.
+ * trực quan hóa hạn mức 20 cuốn, cam kết quầy nhanh chóng và bộ chọn cơ sở tương tác cao.
  */
 export default function CartDrawer({
   isOpen = false,
@@ -45,6 +45,15 @@ export default function CartDrawer({
     d.setDate(d.getDate() + 7);
     return d.toISOString().split('T')[0];
   });
+
+  useEffect(() => {
+    if (!isOpen || !onClose) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -81,6 +90,10 @@ export default function CartDrawer({
   const maxSlots = 20;
   const currentCount = cartItems.length;
   const isFull = currentCount >= maxSlots;
+  const outOfStockItems = cartItems.filter(
+    (b) => typeof b?.availableQuantity === 'number' && b.availableQuantity <= 0
+  );
+  const hasOutOfStock = outOfStockItems.length > 0;
 
   const handleSelectCampus = (campusId) => {
     setSelectedCampus(campusId);
@@ -92,6 +105,15 @@ export default function CartDrawer({
   const handleCheckout = async (e) => {
     e.preventDefault();
     if (cartItems.length === 0) return;
+
+    if (hasOutOfStock) {
+      setErrorMsg(
+        `Không thể đặt mượn vì có ${outOfStockItems.length} cuốn đã tạm hết hàng: ${outOfStockItems
+          .map((b) => `"${b.title}"`)
+          .join(', ')}. Vui lòng xóa khỏi giỏ để tiếp tục.`
+      );
+      return;
+    }
 
     setIsSubmitting(true);
     setErrorMsg('');
@@ -120,7 +142,7 @@ export default function CartDrawer({
         orderId: res?.orderId,
         pickupDate: `${pickupDate} (${pickupTime})`,
         dueDate: res?.expectedDueDate
-          ? `${String(res.expectedDueDate).split('-').reverse().join('/')} (45 ngày - BR02)`
+          ? `${String(res.expectedDueDate).split('-').reverse().join('/')} (45 ngày)`
           : '45 ngày kể từ khi nhận sách tại quầy',
         campus: `${campusObj?.name} - ${campusObj?.address}`,
         books: cartItems,
@@ -153,7 +175,12 @@ export default function CartDrawer({
       />
 
       {/* Khung Drawer chính */}
-      <div className="relative w-full max-w-xl bg-white h-full shadow-[0_0_50px_rgba(0,40,45,0.35)] flex flex-col z-10 animate-in slide-in-from-right duration-300 border-l border-teal-900/30">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Giỏ Mượn Giáo Trình"
+        className="relative w-full max-w-xl bg-white h-full shadow-[0_0_50px_rgba(0,40,45,0.35)] flex flex-col z-10 animate-in slide-in-from-right duration-300 border-l border-teal-900/30"
+      >
         
         {/* ================= HEADER ĐẲNG CẤP VỚI UTH DEEP TEAL ================= */}
         <div className="bg-gradient-to-br from-[#002b2e] via-[#00474b] to-[#00383b] text-white p-6 relative overflow-hidden shadow-lg border-b border-teal-600/40">
@@ -195,12 +222,12 @@ export default function CartDrawer({
             </button>
           </div>
 
-          {/* THANH ĐO HẠN MỨC 20 CUỐN (SLOT ALLOCATION METER - BR01) */}
+          {/* THANH ĐO HẠN MỨC 20 CUỐN (SLOT ALLOCATION METER -) */}
           <div className="mt-5 pt-4 border-t border-white/15 relative z-10">
             <div className="flex items-center justify-between text-xs font-bold mb-2">
               <span className="text-teal-100 flex items-center gap-1.5">
                 <BookOpen className="w-3.5 h-3.5 text-amber-300" />
-                <span>Hạn mức mượn đồng thời (BR01):</span>
+                <span>Hạn mức mượn đồng thời:</span>
               </span>
               <span className="font-mono text-xs">
                 <strong className="text-amber-300 text-sm">{currentCount}</strong>
@@ -239,9 +266,15 @@ export default function CartDrawer({
                 <span>Tài liệu đã chọn ({currentCount})</span>
               </h3>
               {currentCount > 0 && (
-                <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                  Tồn kho khả dụng 100%
-                </span>
+                hasOutOfStock ? (
+                  <span className="text-[11px] font-bold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
+                    Có {outOfStockItems.length} cuốn tạm hết
+                  </span>
+                ) : (
+                  <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                    Tất cả sách đều khả dụng
+                  </span>
+                )
               )}
             </div>
 
@@ -413,7 +446,7 @@ export default function CartDrawer({
                   <span>Thời Gian Hẹn Lấy Sách Tại Quầy</span>
                 </h3>
                 <span className="text-[11px] text-amber-700 font-bold bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-                  Giữ tối đa 48h (BR05)
+                  Giữ tối đa 48h
                 </span>
               </div>
 
@@ -510,7 +543,7 @@ export default function CartDrawer({
               </div>
             </div>
 
-            {/* Thông báo lỗi nghiệp vụ BR01 nếu có */}
+            {/* Thông báo lỗi nghiệp vụ nếu có */}
             {errorMsg && (
               <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
@@ -536,7 +569,7 @@ export default function CartDrawer({
 
             <button
               type="button"
-              disabled={isSubmitting}
+              disabled={isSubmitting || hasOutOfStock}
               onClick={handleCheckout}
               className="w-full py-4 px-5 bg-gradient-to-r from-amber-400 via-amber-300 to-amber-400 hover:from-amber-300 hover:to-amber-200 text-slate-950 font-black text-sm rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2.5 cursor-pointer active:scale-[0.98] disabled:opacity-50 ring-2 ring-amber-400/30 group"
             >

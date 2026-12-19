@@ -1363,13 +1363,13 @@ export default function AuthPageMobile({ initialMode = 'login', onAuthSuccess })
 
             {forgotSent ? (
               <div className="py-3 text-center space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
-                  <CheckCircle2 className="w-6 h-6" />
+                <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
+                  <AlertCircle className="w-6 h-6" />
                 </div>
-                <h4 className="text-sm font-bold text-slate-900">Đã gửi liên kết khôi phục</h4>
+                <h4 className="text-sm font-bold text-slate-900">Chưa hỗ trợ đặt lại mật khẩu tự động</h4>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Hướng dẫn đặt lại mật khẩu đã gửi tới{' '}
-                  <strong className="text-slate-900">{forgotEmail}</strong>.
+                  Chức năng gửi email đặt lại mật khẩu chưa được kết nối máy chủ. Để khôi phục tài khoản{' '}
+                  <strong className="text-slate-900">{forgotEmail}</strong>, vui lòng liên hệ trực tiếp quầy thủ thư hoặc email <strong className="text-slate-900">thuvien@ut.edu.vn</strong>.
                 </p>
                 <button
                   type="button"
@@ -1392,7 +1392,7 @@ export default function AuthPageMobile({ initialMode = 'login', onAuthSuccess })
                 className="space-y-4 text-xs"
               >
                 <p className="text-slate-600 leading-relaxed">
-                  Nhập mã số sinh viên hoặc email @ut.edu.vn để nhận liên kết đặt lại mật khẩu.
+                  Nhập mã số sinh viên hoặc email @ut.edu.vn để xem hướng dẫn hỗ trợ khôi phục mật khẩu từ Thư viện UTH.
                 </p>
                 <div className="space-y-1.5">
                   <label htmlFor="mobileForgotEmail" className="font-bold text-slate-800 block">

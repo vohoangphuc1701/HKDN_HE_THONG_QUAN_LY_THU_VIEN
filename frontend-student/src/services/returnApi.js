@@ -34,7 +34,8 @@ export const returnApi = {
         response = await axiosClient.post(`/borrows/${borrowDetailId}/renew`);
       } catch (err) {
         // Fallback thử cấu hình alias /api/borrows/renew/{id}
-        if (err?.response?.status === 404) {
+        const status = err?.status ?? err?.response?.status;
+        if (status === 404) {
           response = await axiosClient.post(`/borrows/renew/${borrowDetailId}`);
         } else {
           throw err;
@@ -54,13 +55,16 @@ export const returnApi = {
       console.warn(`[returnApi.renewBook] Lỗi khi gia hạn sách #${borrowDetailId}:`, error.message || error);
 
       // Nếu là lỗi nghiệp vụ từ backend (đã quá hạn, quá số lần), quăng lỗi ra UI
-      if (error?.message && !error.message.includes('kết nối đến máy chủ')) {
+      const isNetworkFailure =
+        error?.isNetworkError === true ||
+        Boolean(error?.message && error.message.includes('kết nối đến máy chủ'));
+      if (!isNetworkFailure) {
         throw error;
       }
 
       // Chế độ mô phỏng khi Backend Spring Boot chưa chạy
       const now = new Date();
-      now.setDate(now.getDate() + 14); // 7 ngày gia hạn tiếp
+      now.setDate(now.getDate() + RENEWAL_DAYS); // +7 ngày gia hạn (BR03)
       const newDueDateStr = now.toISOString().split('T')[0];
 
       return {
@@ -112,9 +116,12 @@ export const returnApi = {
         message: result.message || 'Tạo phiếu hẹn trả sách thành công! Vui lòng xuất trình mã QR khi đến quầy.',
       };
     } catch (error) {
-      console.warn('[returnApi.createReturnTicket] Lỗi từ Backend, xử lý chế độ dự phòng:', error.message || error);
+      console.warn('[returnApi.createReturnTicket] Lỗi từ Backend, xử lý chế độ dự phòng:', error?.message || error);
 
-      if (error?.message && !error.message.includes('kết nối đến máy chủ')) {
+      const isNetworkFailure =
+        error?.isNetworkError === true ||
+        Boolean(error?.message && error.message.includes('kết nối đến máy chủ'));
+      if (!isNetworkFailure) {
         throw error;
       }
 

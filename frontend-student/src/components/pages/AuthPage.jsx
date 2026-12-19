@@ -181,7 +181,7 @@ export default function AuthPage({ initialMode = 'login', onAuthSuccess }) {
       setErrorMsg('Vui lòng chọn chuyên ngành đào tạo của bạn (*).');
       return;
     }
-    if (!regEmail.includes('@')) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(regEmail.trim())) {
       setErrorMsg('Địa chỉ email sinh viên không hợp lệ (ví dụ: ten@ut.edu.vn).');
       return;
     }
@@ -1020,12 +1020,12 @@ export default function AuthPage({ initialMode = 'login', onAuthSuccess }) {
 
             {forgotSent ? (
               <div className="py-4 text-center space-y-3 animate-in fade-in">
-                <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
-                  <CheckCircle2 className="w-6 h-6" />
+                <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
+                  <AlertCircle className="w-6 h-6" />
                 </div>
-                <h4 className="text-sm font-bold text-slate-900">Đã gửi hướng dẫn khôi phục</h4>
+                <h4 className="text-sm font-bold text-slate-900">Chưa hỗ trợ đặt lại mật khẩu tự động</h4>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Liên kết đặt lại mật khẩu đã được gửi đến email sinh viên <strong className="text-slate-800">{forgotEmail}</strong>. Vui lòng kiểm tra hộp thư đến.
+                  Chức năng gửi email đặt lại mật khẩu chưa được kết nối máy chủ. Để khôi phục tài khoản <strong className="text-slate-800">{forgotEmail}</strong>, vui lòng liên hệ trực tiếp quầy thủ thư hoặc email <strong className="text-slate-800">thuvien@ut.edu.vn</strong>.
                 </p>
                 <button
                   type="button"
@@ -1042,13 +1042,13 @@ export default function AuthPage({ initialMode = 'login', onAuthSuccess }) {
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (!forgotEmail) return;
+                  if (!forgotEmail.trim()) return;
                   setForgotSent(true);
                 }}
                 className="space-y-4 text-xs"
               >
                 <p className="text-slate-600 leading-relaxed">
-                  Nhập mã số sinh viên hoặc địa chỉ email trường cấp. Hệ thống thư viện UTH sẽ gửi hướng dẫn xác thực đặt lại mật khẩu.
+                  Nhập mã số sinh viên hoặc email trường cấp để xem hướng dẫn hỗ trợ khôi phục mật khẩu từ Thư viện UTH.
                 </p>
                 <div className="space-y-1.5">
                   <label className="font-bold text-slate-700 block">Email hoặc Mã số sinh viên</label>

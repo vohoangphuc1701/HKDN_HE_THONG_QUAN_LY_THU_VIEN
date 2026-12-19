@@ -20,6 +20,7 @@ export function useMediaQuery(query) {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
 
     const mediaQueryList = window.matchMedia(query);
+    setMatches(mediaQueryList.matches);
     const updateMatch = (e) => setMatches(e.matches);
 
     if (mediaQueryList.addEventListener) {

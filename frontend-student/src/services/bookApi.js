@@ -222,8 +222,8 @@ export const bookApi = {
 
       // Sắp xếp
       filtered.sort((a, b) => {
-        if (sortBy === 'newest') return (b.publishYear || 0) - (a.publishYear || 0);
-        if (sortBy === 'available') return (b.availableQuantity || 0) - (a.availableQuantity || 0);
+        if (sortBy === 'newest' || sortBy === 'publishYear') return (b.publishYear || 0) - (a.publishYear || 0);
+        if (sortBy === 'available' || sortBy === 'availableQuantity') return (b.availableQuantity || 0) - (a.availableQuantity || 0);
         if (sortBy === 'borrowCount') return (b.borrowCount || 0) - (a.borrowCount || 0);
         if (sortBy === 'title') return (a.title || '').localeCompare(b.title || '');
         return sortDir === 'asc' ? a.id - b.id : b.id - a.id;

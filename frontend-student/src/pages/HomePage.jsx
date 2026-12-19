@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -28,29 +28,13 @@ import mockPCBooks from '../mockPCBooks.json';
  * HomePage - Trang chủ Cổng Dịch Vụ Sinh Viên Thư Viện UTH (Mobile & Tablet < 1024px - TV2)
  * Đồng bộ 1-1 nội dung, dữ liệu sách (mockPCBooks.json), chuyên ngành và quy trình Pick & Go từ DesktopApp (TV3 PC).
  */
-const HERO_CAMPUSES = [
-  {
-    id: 1,
-    name: 'Cơ sở 1',
-    address: 'Số 2, Đường Võ Oanh, P.25, Q. Bình Thạnh, TP.HCM',
-    image: '/assets/campus-co-so-1.jpg',
-    code: 'CS1',
-  },
-  {
-    id: 2,
-    name: 'Cơ sở 2',
-    address: 'Số 10, Đường số 12, P. An Khánh, TP. Thủ Đức, TP.HCM',
-    image: '/assets/campus-co-so-2.jpg',
-    code: 'CS2',
-  },
-  {
-    id: 3,
-    name: 'Cơ sở 3',
-    address: 'Số 70, Đường Tô Ký, P. Trung Mỹ Tây, Quận 12, TP.HCM',
-    image: '/assets/campus-co-so-3.jpg',
-    code: 'CS3',
-  },
-];
+const HERO_CAMPUSES = campusesData.map(({ id, name, address, image, code }) => ({
+  id,
+  name,
+  address,
+  image,
+  code,
+}));
 
 const QUICK_KEYWORDS = [
   'Lập trình Python',
@@ -884,7 +868,7 @@ export default function HomePage({
                   <span>Combo Giáo Trình Học Phần UTH</span>
                 </h2>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  Thêm trọn bộ tài liệu trọng tâm vào giỏ chỉ với 1 chạm (tối đa 20 cuốn BR01).
+                  Thêm trọn bộ tài liệu trọng tâm vào giỏ chỉ với 1 chạm (tối đa 20 cuốn).
                 </p>
               </div>
             </div>

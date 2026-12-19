@@ -212,34 +212,54 @@ export default function FooterPC({ setActiveTab, onOpenCart }) {
                 </button>
               </li>
               <li>
-                <span className="hover:text-teal-300 transition-colors flex items-center gap-1.5 cursor-pointer">
+                <button
+                  type="button"
+                  onClick={() => handleNav('loans')}
+                  className="hover:text-teal-300 transition-colors flex items-center gap-1.5 cursor-pointer text-left"
+                >
                   <ArrowRight className="w-3 h-3 text-teal-400 shrink-0" />
                   <span>Thời hạn mượn: Tối đa 20 cuốn / 45 ngày</span>
-                </span>
+                </button>
               </li>
               <li>
-                <span className="hover:text-teal-300 transition-colors flex items-center gap-1.5 cursor-pointer">
+                <button
+                  type="button"
+                  onClick={() => handleNav('loans')}
+                  className="hover:text-teal-300 transition-colors flex items-center gap-1.5 cursor-pointer text-left"
+                >
                   <ArrowRight className="w-3 h-3 text-teal-400 shrink-0" />
                   <span>Chính sách gia hạn trực tuyến thêm 7 ngày</span>
-                </span>
+                </button>
               </li>
               <li>
-                <span className="hover:text-teal-300 transition-colors flex items-center gap-1.5 cursor-pointer">
+                <button
+                  type="button"
+                  onClick={() => handleNav('history')}
+                  className="hover:text-teal-300 transition-colors flex items-center gap-1.5 cursor-pointer text-left"
+                >
                   <ArrowRight className="w-3 h-3 text-teal-400 shrink-0" />
                   <span>Quy định bảo quản giáo trình & bồi hoàn</span>
-                </span>
+                </button>
               </li>
               <li>
-                <span className="hover:text-teal-300 transition-colors flex items-center gap-1.5 cursor-pointer">
+                <button
+                  type="button"
+                  onClick={() => handleNav('home')}
+                  className="hover:text-teal-300 transition-colors flex items-center gap-1.5 cursor-pointer text-left"
+                >
                   <ArrowRight className="w-3 h-3 text-teal-400 shrink-0" />
                   <span>Nội quy phòng đọc & khu tự học thông minh</span>
-                </span>
+                </button>
               </li>
               <li>
-                <span className="hover:text-teal-300 transition-colors flex items-center gap-1.5 cursor-pointer">
+                <button
+                  type="button"
+                  onClick={() => handleNav('home')}
+                  className="hover:text-teal-300 transition-colors flex items-center gap-1.5 cursor-pointer text-left"
+                >
                   <ArrowRight className="w-3 h-3 text-teal-400 shrink-0" />
                   <span>Câu hỏi thường gặp dành cho tân sinh viên (FAQ)</span>
-                </span>
+                </button>
               </li>
             </ul>
           </div>
@@ -311,11 +331,11 @@ export default function FooterPC({ setActiveTab, onOpenCart }) {
           </div>
 
           <div className="flex items-center gap-4 text-slate-400 text-center flex-wrap">
-            <span className="hover:text-slate-200 cursor-pointer">Quy chế Thư viện</span>
+            <span>Quy chế Thư viện</span>
             <span>·</span>
-            <span className="hover:text-slate-200 cursor-pointer">Chính sách bảo mật</span>
+            <span>Chính sách bảo mật</span>
             <span>·</span>
-            <span className="hover:text-slate-200 cursor-pointer">Tiêu chuẩn phục vụ nhanh</span>
+            <span>Tiêu chuẩn phục vụ nhanh</span>
           </div>
         </div>
       </div>

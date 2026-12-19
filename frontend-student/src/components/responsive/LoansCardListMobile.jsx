@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
@@ -25,7 +25,7 @@ import LoanCardSkeleton from './LoanCardSkeleton';
 
 /**
  * LoansCardListMobile - Danh sách tài liệu đang mượn & phiếu mượn dạng thẻ cho Mobile/Tablet (TV2)
- * Đồng bộ dữ liệu, quy tắc nghiệp vụ (BR01, BR02, BR03, BR04, BR06) và bảng màu #00666b với LoansTableViewPC (TV3).
+ * Đồng bộ dữ liệu, quy tắc nghiệp vụ (, BR02, BR03, BR04, BR06) và bảng màu #00666b với LoansTableViewPC (TV3).
  */
 const INITIAL_LOANS = [
   {
@@ -341,7 +341,7 @@ export default function LoansCardListMobile({ onOpenQrModal, onShowToast, onOpen
       orderCode: code,
       code,
       campus: order?.campus || 'Cơ sở 1 (Số 2 Võ Oanh, P.25, Bình Thạnh)',
-      pickupDate: order?.pickupDate ? String(order.pickupDate).slice(0, 10) : 'Trong vòng 48h (BR05)',
+      pickupDate: order?.pickupDate ? String(order.pickupDate).slice(0, 10) : 'Trong vòng 48h',
       status: order?.status || 'READY_FOR_PICKUP',
       qrCodeBase64: order?.qrCodeBase64 || null,
       books,
@@ -452,25 +452,33 @@ export default function LoansCardListMobile({ onOpenQrModal, onShowToast, onOpen
   // Kết nối API động + Fallback mượt mà
   useEffect(() => {
     let cancelled = false;
-    fetchAllLoanData().then(({ mappedLoans, activeOrders, nextOrdersMap, unpaidFinesList, mappedTickets }) => {
-      if (cancelled) return;
-      setLoans(
-        filterVisibleLoans(
-          mappedLoans.length > 0 || hasValidAuthToken() ? mappedLoans : INITIAL_LOANS
-        )
-      );
-      setOrdersByCode(nextOrdersMap);
-      setUnpaidFines(unpaidFinesList);
-      if (activeOrders.length > 0) {
-        setPendingOrders(activeOrders);
-      }
-      if (mappedTickets.length > 0) {
-        setReturnTickets(mappedTickets);
-      }
-      setIsLoading(false);
-    });
+    const syncLoans = () => {
+      fetchAllLoanData().then(({ mappedLoans, activeOrders, nextOrdersMap, unpaidFinesList, mappedTickets }) => {
+        if (cancelled) return;
+        setLoans(
+          filterVisibleLoans(
+            mappedLoans.length > 0 || hasValidAuthToken() ? mappedLoans : INITIAL_LOANS
+          )
+        );
+        setOrdersByCode(nextOrdersMap);
+        setUnpaidFines(unpaidFinesList);
+        if (activeOrders.length > 0) {
+          setPendingOrders(activeOrders);
+        }
+        if (mappedTickets.length > 0) {
+          setReturnTickets(mappedTickets);
+        }
+        setIsLoading(false);
+      });
+    };
+
+    syncLoans();
+    window.addEventListener('uth-orders-changed', syncLoans);
+    window.addEventListener('uth-auth-changed', syncLoans);
     return () => {
       cancelled = true;
+      window.removeEventListener('uth-orders-changed', syncLoans);
+      window.removeEventListener('uth-auth-changed', syncLoans);
     };
   }, []);
 
@@ -739,7 +747,7 @@ export default function LoansCardListMobile({ onOpenQrModal, onShowToast, onOpen
     if (!target) return;
 
     if (target.status === 'OVERDUE') {
-      notify('Không thể gia hạn: Tài liệu đã quá hạn trả theo quy định BR03!');
+      notify('Không thể gia hạn: Tài liệu đã quá hạn trả!');
       return;
     }
     if (target.renewCount >= MAX_RENEWALS_ALLOWED) {
@@ -966,7 +974,7 @@ export default function LoansCardListMobile({ onOpenQrModal, onShowToast, onOpen
       return;
     }
     if (maxReturnDateInfo.iso && maxReturnDateInfo.iso >= todayIso && appointmentDate > maxReturnDateInfo.iso) {
-      notify(`Ngày hẹn trả không được vượt quá hạn trả (${maxReturnDateInfo.vi}) theo quy định BR06!`);
+      notify(`Ngày hẹn trả không được vượt quá hạn trả (${maxReturnDateInfo.vi})!`);
       return;
     }
 
@@ -1048,7 +1056,7 @@ export default function LoansCardListMobile({ onOpenQrModal, onShowToast, onOpen
               <strong className="text-white font-mono">
                 {primaryPendingOrder?.orderCode || loans[0]?.orderCode || 'DH-UTH-2026-089'}
               </strong>{' '}
-              • Tối đa 20 cuốn / 45 ngày (BR02)
+              • Tối đa 20 cuốn / 45 ngày
             </p>
           </div>
           <button
@@ -1110,7 +1118,7 @@ export default function LoansCardListMobile({ onOpenQrModal, onShowToast, onOpen
         </div>
       </div>
 
-      {/* Cảnh báo nợ phạt chưa thanh toán theo quy định BR01 */}
+      {/* Cảnh báo nợ phạt chưa thanh toán */}
       {unpaidFines.length > 0 && (
         <div
           role="alert"
@@ -1119,7 +1127,7 @@ export default function LoansCardListMobile({ onOpenQrModal, onShowToast, onOpen
           <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
           <div className="space-y-1 text-xs min-w-0">
             <div className="font-extrabold">
-              Cảnh báo nợ phạt BR01: {unpaidFines.length} khoản chưa thanh toán (
+              Cảnh báo nợ phạt: {unpaidFines.length} khoản chưa thanh toán (
               {stats.unpaidFinesTotal.toLocaleString('vi-VN')} VNĐ)
             </div>
             <p className="text-[11px] text-rose-800 leading-relaxed">
@@ -1138,7 +1146,7 @@ export default function LoansCardListMobile({ onOpenQrModal, onShowToast, onOpen
               <span>Đơn chờ nhận &amp; Phiếu hẹn trả ({pendingOrders.length + returnTickets.length})</span>
             </span>
             <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
-              Giữ quầy 48h (BR05)
+              Giữ quầy 48h
             </span>
           </div>
 
@@ -1833,7 +1841,7 @@ export default function LoansCardListMobile({ onOpenQrModal, onShowToast, onOpen
 
               {selectedDetailLoan.status === 'OVERDUE' && (
                 <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800">
-                  <strong>Phí trễ hạn tạm tính (BR04):</strong>{' '}
+                  <strong>Phí trễ hạn tạm tính:</strong>{' '}
                   {(selectedDetailLoan.fineAmount || 0).toLocaleString('vi-VN')} VNĐ ({Math.abs(selectedDetailLoan.daysLeft)} ngày × 5.000đ/ngày).
                 </div>
               )}
@@ -1876,7 +1884,7 @@ export default function LoansCardListMobile({ onOpenQrModal, onShowToast, onOpen
         </div>
       )}
 
-      {/* Modal Đặt lịch hẹn trả (BR06) */}
+      {/* Modal Đặt lịch hẹn trả */}
       {isScheduleModalOpen && (
         <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
           <div
@@ -1979,7 +1987,7 @@ export default function LoansCardListMobile({ onOpenQrModal, onShowToast, onOpen
                   />
                   {maxReturnDateInfo.vi && (
                     <span className="block text-[10px] text-amber-700 font-medium mt-1">
-                      BR06: Tối đa đến {maxReturnDateInfo.vi}
+                      Tối đa đến {maxReturnDateInfo.vi}
                     </span>
                   )}
                 </div>

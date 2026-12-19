@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Calendar, X, QrCode } from 'lucide-react';
 
 /**
- * ReturnScheduleModal - Modal đặt lịch hẹn trả sách (BR06)
+ * ReturnScheduleModal - Modal đặt lịch hẹn trả sách
  * Ràng buộc: Ngày hẹn trả <= hạn trả lớn nhất của các tài liệu được chọn.
  * Sử dụng React Portal để overlay phủ kín 100% viewport, không bị che bởi navbar.
  */
@@ -159,11 +159,11 @@ export default function ReturnScheduleModal({
               <option value="Cơ sở 1 - Võ Oanh (Bình Thạnh)">
                 Cơ sở 1 - Số 2 Võ Oanh, Phường 25, Bình Thạnh
               </option>
-              <option value="Cơ sở 2 - Trương Văn Hải (Thủ Đức)">
-                Cơ sở 2 - Trương Văn Hải, Tăng Nhơn Phú B, TP. Thủ Đức
+              <option value="Cơ sở 2 - Đường số 12, An Khánh (Thủ Đức)">
+                Cơ sở 2 - Số 10, Đường số 12, P. An Khánh, TP. Thủ Đức
               </option>
               <option value="Cơ sở 3 - Tô Ký (Quận 12)">
-                Cơ sở 3 - Đường Tô Ký, Phường Tân Chánh Hiệp, Quận 12
+                Cơ sở 3 - Số 70, Đường Tô Ký, P. Trung Mỹ Tây, Quận 12
               </option>
             </select>
           </div>
@@ -185,7 +185,7 @@ export default function ReturnScheduleModal({
               />
               {maxAllowedDueDate && (
                 <span className="text-[10px] text-amber-700 block mt-1 font-medium">
-                  • BR06: Tối đa đến {maxAllowedDueDate.toLocaleDateString('vi-VN')}
+                  • Tối đa đến {maxAllowedDueDate.toLocaleDateString('vi-VN')}
                 </span>
               )}
             </div>

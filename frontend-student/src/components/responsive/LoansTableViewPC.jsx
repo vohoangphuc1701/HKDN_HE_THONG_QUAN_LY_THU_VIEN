@@ -26,8 +26,8 @@ import ReturnScheduleModal from './ReturnScheduleModal';
 
 /**
  * LoansTableViewPC - Bảng quản lý hồ sơ tài liệu đang mượn & Chi tiết tài liệu mượn (Desktop Web - TV3)
- * Tuân thủ đầy đủ các quy tắc nghiệp vụ BR01 - BR08:
- * - BR01: Tối đa 20 tài liệu/sinh viên. Chặn mượn nếu có tiền phạt chưa thanh toán.
+ * Tuân thủ đầy đủ các quy tắc nghiệp vụ - BR08:
+ * -: Tối đa 20 tài liệu/sinh viên. Chặn mượn nếu có tiền phạt chưa thanh toán.
  * - BR02: Thời gian mượn mặc định 45 ngày.
  * - BR03: Tối đa 2 lần gia hạn trực tuyến (+7 ngày/lần), chỉ cho phép khi chưa quá hạn.
  * - BR04: Phạt trễ hạn 5.000 VNĐ / ngày / cuốn.
@@ -106,7 +106,7 @@ export default function LoansTableViewPC({ onOpenQrModal, onShowToast }) {
       renewCount: 0,
       daysLeft: -6, // Quá hạn 6 ngày
       status: 'OVERDUE',
-      fineAmount: 30000, // 6 ngày * 5.000 VNĐ (BR04)
+      fineAmount: 30000, // 6 ngày * 5.000 VNĐ
       campus: 'Cơ sở 1 (Số 2 Võ Oanh, P.25, Bình Thạnh)',
       shelfLocation: 'Khu Logistics · Kệ C3 - Tầng 2',
       callNumber: '658.7 LOG 2024',
@@ -132,7 +132,7 @@ export default function LoansTableViewPC({ onOpenQrModal, onShowToast }) {
       renewCount: 0,
       daysLeft: 12,
       status: 'NORMAL',
-      campus: 'Cơ sở 2 (Trương Văn Hải, Tăng Nhơn Phú B, Thủ Đức)',
+      campus: 'Cơ sở 2 (Số 10, Đường số 12, P. An Khánh, TP. Thủ Đức)',
       shelfLocation: 'Khu Xây dựng · Kệ D2 - Tầng 4',
       callNumber: '624.17 XD 2023',
       coverBg: '#374151',
@@ -189,7 +189,7 @@ export default function LoansTableViewPC({ onOpenQrModal, onShowToast }) {
       orderId: order?.id,
       orderCode: code,
       status: order?.status || 'NEW',
-      pickupDate: formatDateDisplay(order?.pickupDate, 'Trong vòng 48h (BR05)'),
+      pickupDate: formatDateDisplay(order?.pickupDate, 'Trong vòng 48h'),
       createdAt: formatDateDisplay(order?.createdAt, ''),
       campus: order?.campus || order?.note || 'Cơ sở 1 - Võ Oanh (Bình Thạnh)',
       qrCodeBase64: order?.qrCodeBase64 || null,
@@ -299,7 +299,7 @@ export default function LoansTableViewPC({ onOpenQrModal, onShowToast }) {
   const [selectedDetailLoan, setSelectedDetailLoan] = useState(null);
   const [copiedBarcode, setCopiedBarcode] = useState(false);
 
-  // Modal hẹn lịch trả sách (BR06)
+  // Modal hẹn lịch trả sách
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
   const [appointmentDate, setAppointmentDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [appointmentTimeSlot, setAppointmentTimeSlot] = useState('14:00 - 16:30');
@@ -331,7 +331,7 @@ export default function LoansTableViewPC({ onOpenQrModal, onShowToast }) {
     return new Date().toISOString().split('T')[0];
   };
 
-  // Hạn trả tối đa được phép hẹn theo quy tắc BR06 (<= hạn trả nhỏ nhất trong các sách chưa quá hạn đã chọn)
+  // Hạn trả tối đa được phép hẹn (<= hạn trả nhỏ nhất trong các sách chưa quá hạn đã chọn)
   const maxAllowedDueDate = useMemo(() => {
     const selected = returnableLoans.filter((l) => selectedBookIds.includes(l.id));
     const todayStart = new Date();
@@ -419,7 +419,7 @@ export default function LoansTableViewPC({ onOpenQrModal, onShowToast }) {
           orderId: null,
           orderCode: code,
           status: loan.orderStatus || 'BORROWED',
-          pickupDate: loan.borrowDate || 'Trong vòng 48h (BR05)',
+          pickupDate: loan.borrowDate || 'Trong vòng 48h',
           campus: loan.campus || 'Cơ sở 1 - Võ Oanh (Bình Thạnh)',
           qrCodeBase64: null,
           books: [],
@@ -450,7 +450,7 @@ export default function LoansTableViewPC({ onOpenQrModal, onShowToast }) {
       return;
     }
     if (target.status === 'OVERDUE') {
-      if (onShowToast) onShowToast('Không thể gia hạn: Tài liệu đã quá hạn trả theo quy định BR03!');
+      if (onShowToast) onShowToast('Không thể gia hạn: Tài liệu đã quá hạn trả!');
       return;
     }
     if (target.renewCount >= MAX_RENEWALS_ALLOWED) {
@@ -738,7 +738,7 @@ export default function LoansTableViewPC({ onOpenQrModal, onShowToast }) {
     setIsScheduleModalOpen(true);
   };
 
-  // Mở modal đặt lịch hẹn trả (BR06): hiển thị tất cả sách đang mượn để sinh viên chọn
+  // Mở modal đặt lịch hẹn trả: hiển thị tất cả sách đang mượn để sinh viên chọn
   const handleOpenScheduleModal = () => {
     setSelectedBookIds([]);
     setAppointmentDate(computeDefaultReturnDate(returnableLoans));
@@ -765,7 +765,7 @@ export default function LoansTableViewPC({ onOpenQrModal, onShowToast }) {
       const minDueTs = Math.min(...validTimestamps);
       if (new Date(appointmentDate).getTime() > minDueTs) {
         if (onShowToast) {
-          onShowToast('Ngày hẹn trả không được muộn hơn hạn trả của sách đã chọn (Quy tắc BR06)!');
+          onShowToast('Ngày hẹn trả không được muộn hơn hạn trả của sách đã chọn!');
         }
         return;
       }
@@ -885,7 +885,7 @@ export default function LoansTableViewPC({ onOpenQrModal, onShowToast }) {
           <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
             <span className="text-slate-500">Thời hạn giữ sách:</span>
             <span className="font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-md">
-              48h (BR05)
+              48h
             </span>
           </div>
         </div>
@@ -963,7 +963,7 @@ export default function LoansTableViewPC({ onOpenQrModal, onShowToast }) {
             </div>
           </div>
           <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-            <span className="text-slate-500">Quy định BR04:</span>
+            <span className="text-slate-500">Quy định phạt:</span>
             <span
               className={`font-bold px-2 py-0.5 rounded-md ${
                 stats.totalFines > 0
@@ -977,7 +977,7 @@ export default function LoansTableViewPC({ onOpenQrModal, onShowToast }) {
         </div>
       </div>
 
-      {/* Cảnh báo tiền phạt nếu có (Banner thông báo nổi bật theo BR01) */}
+      {/* Cảnh báo tiền phạt nếu có (Banner thông báo nổi bật theo) */}
       {stats.totalFines > 0 && (
         <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl flex items-center justify-between gap-4 text-xs text-rose-900">
           <div className="flex items-center gap-3">
@@ -988,8 +988,7 @@ export default function LoansTableViewPC({ onOpenQrModal, onShowToast }) {
               <p className="font-bold text-sm">
                 Bạn đang có khoản phạt quá hạn {stats.totalFines.toLocaleString('vi-VN')} VNĐ chưa thanh toán
               </p>
-              <p className="text-rose-700 mt-0.5">
-                Theo quy định BR01, chức năng đăng ký mượn tài liệu mới sẽ tạm khóa cho tới khi bạn hoàn tất trả sách và nộp phạt tại quầy thư viện UTH.
+              <p className="text-rose-700 mt-0.5">, Chức năng đăng ký mượn tài liệu mới sẽ tạm khóa cho tới khi bạn hoàn tất trả sách và nộp phạt tại quầy thư viện UTH.
               </p>
             </div>
           </div>
@@ -1391,7 +1390,7 @@ export default function LoansTableViewPC({ onOpenQrModal, onShowToast }) {
 
                             {isOverdue && (
                               <div className="text-[11px] font-bold text-rose-700 bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200/70">
-                                Phạt ước tính: {(loan.fineAmount || 0).toLocaleString('vi-VN')} đ (BR04)
+                                Phạt ước tính: {(loan.fineAmount || 0).toLocaleString('vi-VN')} đ
                               </div>
                             )}
 
@@ -1538,7 +1537,7 @@ export default function LoansTableViewPC({ onOpenQrModal, onShowToast }) {
                                         <span>Quá hạn {Math.abs(loan.daysLeft)} ngày</span>
                                       </span>
                                       <span className="text-[10px] text-rose-700 font-bold pl-1 tabular-nums">
-                                        Phạt: {(loan.fineAmount || 0).toLocaleString('vi-VN')} đ (BR04)
+                                        Phạt: {(loan.fineAmount || 0).toLocaleString('vi-VN')} đ
                                       </span>
                                     </div>
                                   ) : isWarning ? (
@@ -1637,7 +1636,7 @@ export default function LoansTableViewPC({ onOpenQrModal, onShowToast }) {
                       </span>
                       {isPendingPickup ? (
                         <span className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
-                          Giữ quầy 48h (BR05)
+                          Giữ quầy 48h
                         </span>
                       ) : (
                         <span className="text-[11px] font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-full">
@@ -1704,13 +1703,13 @@ export default function LoansTableViewPC({ onOpenQrModal, onShowToast }) {
           <Info className="w-4 h-4 text-[#00666B] shrink-0 mt-0.5" />
           <div className="space-y-1 leading-relaxed">
             <p>
-              • <strong>Chính sách gia hạn (BR03):</strong> Mỗi tài liệu được gia hạn tối đa <strong>{MAX_RENEWALS_ALLOWED} lần (+7 ngày/lần)</strong> qua cổng trực tuyến khi sách chưa quá hạn và kho sách còn bản sao khả dụng.
+              • <strong>Chính sách gia hạn:</strong> Mỗi tài liệu được gia hạn tối đa <strong>{MAX_RENEWALS_ALLOWED} lần (+7 ngày/lần)</strong> qua cổng trực tuyến khi sách chưa quá hạn và kho sách còn bản sao khả dụng.
             </p>
             <p>
-              • <strong>Phạt trễ hạn (BR04):</strong> Mức phạt là <strong>5.000 VNĐ / ngày / cuốn</strong> tính tự động từ ngày quá hạn. Khi có nợ phạt, bạn không thể tạo yêu cầu mượn sách mới (BR01).
+              • <strong>Phạt trễ hạn:</strong> Mức phạt là <strong>5.000 VNĐ / ngày / cuốn</strong> tính tự động từ ngày quá hạn. Khi có nợ phạt, bạn không thể tạo yêu cầu mượn sách mới.
             </p>
             <p>
-              • <strong>Quy trình hẹn trả (BR06):</strong> Bấm <em>"Tạo phiếu hẹn trả"</em> để xem và chọn các cuốn sách đang ở trạng thái mượn cần trả rồi nhận mã QR. Khi mang sách đến quầy tiếp nhận, thủ thư quét mã trong dưới 30 giây để hoàn tất.
+              • <strong>Quy trình hẹn trả:</strong> Bấm <em>"Tạo phiếu hẹn trả"</em> để xem và chọn các cuốn sách đang ở trạng thái mượn cần trả rồi nhận mã QR. Khi mang sách đến quầy tiếp nhận, thủ thư quét mã trong dưới 30 giây để hoàn tất.
             </p>
           </div>
         </div>
@@ -1837,7 +1836,7 @@ export default function LoansTableViewPC({ onOpenQrModal, onShowToast }) {
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-slate-900 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
                     <Clock className="w-4 h-4 text-[#00666B]" />
-                    <span>Tiến trình thời hạn mượn (BR02)</span>
+                    <span>Tiến trình thời hạn mượn</span>
                   </span>
                   <span className="font-bold text-slate-700 font-mono">
                     Hạn: {selectedDetailLoan.dueDate}
@@ -1921,7 +1920,7 @@ export default function LoansTableViewPC({ onOpenQrModal, onShowToast }) {
                 </p>
               </div>
 
-              {/* 4. CHÍNH SÁCH TÀI CHÍNH & PHẠT TRỄ HẠN (BR04) */}
+              {/* 4. CHÍNH SÁCH TÀI CHÍNH & PHẠT TRỄ HẠN */}
               <div className={`p-4 rounded-2xl border space-y-2 ${
                 selectedDetailLoan.status === 'OVERDUE'
                   ? 'bg-rose-50/70 border-rose-200 text-rose-900'
@@ -1930,7 +1929,7 @@ export default function LoansTableViewPC({ onOpenQrModal, onShowToast }) {
                 <div className="flex items-center justify-between">
                   <strong className="font-bold flex items-center gap-1.5 text-xs">
                     <ShieldAlert className="w-4 h-4" />
-                    <span>Nghĩa vụ tài chính & Phạt quá hạn (BR04)</span>
+                    <span>Nghĩa vụ tài chính & Phạt quá hạn</span>
                   </strong>
                   <span className="font-bold font-mono text-sm tabular-nums">
                     {selectedDetailLoan.status === 'OVERDUE'
@@ -1944,10 +1943,10 @@ export default function LoansTableViewPC({ onOpenQrModal, onShowToast }) {
                       • Tài liệu đã trễ hạn <strong>{Math.abs(selectedDetailLoan.daysLeft)} ngày</strong> kể từ ngày {selectedDetailLoan.dueDate}.
                     </p>
                     <p>
-                      • Công thức tính phạt BR04: <strong>{Math.abs(selectedDetailLoan.daysLeft)} ngày × 5.000 VNĐ / ngày = {(selectedDetailLoan.fineAmount || 30000).toLocaleString('vi-VN')} VNĐ</strong>.
+                      • Công thức tính phạt: <strong>{Math.abs(selectedDetailLoan.daysLeft)} ngày × 5.000 VNĐ / ngày = {(selectedDetailLoan.fineAmount || 30000).toLocaleString('vi-VN')} VNĐ</strong>.
                     </p>
                     <p className="font-semibold text-rose-700">
-                      • Vui lòng đặt lịch hẹn trả sớm để tránh phát sinh thêm phí phạt và mở khóa quyền mượn sách mới (BR01).
+                      • Vui lòng đặt lịch hẹn trả sớm để tránh phát sinh thêm phí phạt và mở khóa quyền mượn sách mới.
                     </p>
                   </div>
                 ) : (
@@ -2023,7 +2022,7 @@ export default function LoansTableViewPC({ onOpenQrModal, onShowToast }) {
       )}
 
       {/* ======================================================== */}
-      {/* MODAL ĐẶT LỊCH HẸN TRẢ SÁCH (BR06) - Đã tách component riêng */}
+      {/* MODAL ĐẶT LỊCH HẸN TRẢ SÁCH - Đã tách component riêng */}
       {/* ======================================================== */}
       <ReturnScheduleModal
         isOpen={isScheduleModalOpen}

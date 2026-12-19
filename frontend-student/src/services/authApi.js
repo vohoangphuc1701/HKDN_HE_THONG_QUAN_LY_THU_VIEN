@@ -33,8 +33,11 @@ export const authApi = {
       };
     } catch (error) {
       // Lỗi nghiệp vụ từ Backend (sai mật khẩu, tài khoản bị khóa) -> ném lỗi ra UI
-      if (error?.message && !error.message.includes('kết nối đến máy chủ')) {
-        throw new Error(error.message);
+      const isNetworkFailure =
+        error?.isNetworkError === true ||
+        Boolean(error?.message && error.message.includes('kết nối đến máy chủ'));
+      if (!isNetworkFailure) {
+        throw new Error(error?.message || 'Đăng nhập không thành công. Vui lòng thử lại.');
       }
 
       // Fallback demo khi Backend chưa chạy
@@ -83,8 +86,11 @@ export const authApi = {
         isOfflineDemo: false,
       };
     } catch (error) {
-      if (error?.message && !error.message.includes('kết nối đến máy chủ')) {
-        throw new Error(error.message);
+      const isNetworkFailure =
+        error?.isNetworkError === true ||
+        Boolean(error?.message && error.message.includes('kết nối đến máy chủ'));
+      if (!isNetworkFailure) {
+        throw new Error(error?.message || 'Đăng ký tài khoản không thành công. Vui lòng thử lại.');
       }
 
       const demoUser = {

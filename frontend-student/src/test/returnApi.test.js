@@ -75,4 +75,23 @@ describe('returnApi (TV3 Student Frontend)', () => {
     expect(res.ticketCode).toBe('RT-20261130-1001');
     expect(res.qrCodeBase64).toBe('data:image/png;base64,RETURN_QR');
   });
+
+  it('thử alias /borrows/renew/{id} khi lỗi 404 đã bị chuẩn hóa giữ trường status', async () => {
+    axiosClient.post
+      .mockRejectedValueOnce({ status: 404, isNetworkError: false, message: 'Not Found' })
+      .mockResolvedValueOnce({
+        data: {
+          borrowDetailId: 202,
+          oldDueDate: '2026-12-01',
+          newDueDate: '2026-12-08',
+          renewalCount: 1,
+        },
+      });
+
+    const res = await returnApi.renewBook(202);
+    expect(axiosClient.post).toHaveBeenNthCalledWith(1, '/borrows/202/renew');
+    expect(axiosClient.post).toHaveBeenNthCalledWith(2, '/borrows/renew/202');
+    expect(res.success).toBe(true);
+    expect(res.borrowDetailId).toBe(202);
+  });
 });

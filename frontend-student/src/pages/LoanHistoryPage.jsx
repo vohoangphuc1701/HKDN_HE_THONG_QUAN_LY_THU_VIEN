@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+﻿import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   BookOpen,
@@ -66,11 +66,11 @@ const INITIAL_HISTORY = [
     librarian: 'Trần Văn Hùng (TT-02)',
     bookCondition: 'Tốt, sạch sẽ',
     overdueDays: 3,
-    fineAmount: 15000, // 3 ngày * 5.000đ (BR04)
+    fineAmount: 15000, // 3 ngày * 5.000đ
     finePaid: true,
     paymentMethod: 'Chuyển khoản QR',
     status: 'LATE',
-    note: 'Trễ 3 ngày theo quy định BR04 (5.000đ/ngày), đã hoàn tất đối soát.',
+    note: 'Trễ 3 ngày (5.000đ/ngày), đã hoàn tất đối soát.',
   },
   {
     id: 'H-03',
@@ -245,7 +245,7 @@ export default function LoanHistoryPage({ onBorrowAgain, onShowToast }) {
       `BIÊN LAI THƯ VIỆN UTH (${receipt.receiptCode || receipt.orderCode})`,
       `Giáo trình: ${receipt.title} (${receipt.code})`,
       `Ngày trả: ${receipt.actualReturnDate} · Cơ sở: ${receipt.campus}`,
-      `Phí phạt BR04: ${(receipt.fineAmount || 0).toLocaleString('vi-VN')} VNĐ`,
+      `Phí phạt: ${(receipt.fineAmount || 0).toLocaleString('vi-VN')} VNĐ`,
     ].join('\n');
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
@@ -287,7 +287,7 @@ export default function LoanHistoryPage({ onBorrowAgain, onShowToast }) {
               Lịch Sử Mượn Trả &amp; Biên Lai Phạt
             </h1>
             <p className="text-xs sm:text-sm text-teal-100/90 leading-relaxed font-normal">
-              Tra cứu toàn bộ lịch sử các lượt mượn đã hoàn tất, phiếu hủy đơn và minh bạch công thức phạt 5.000đ/ngày/cuốn theo quy định BR04.
+              Tra cứu toàn bộ lịch sử các lượt mượn đã hoàn tất, phiếu hủy đơn và minh bạch công thức phạt 5.000đ/ngày/cuốn.
             </p>
           </div>
         </div>
@@ -600,7 +600,7 @@ export default function LoanHistoryPage({ onBorrowAgain, onShowToast }) {
                 }`}
               >
                 <div className="flex items-center justify-between font-bold">
-                  <span>Đối soát phí phạt (BR04):</span>
+                  <span>Đối soát phí phạt:</span>
                   <span className="font-mono">
                     {(Number(selectedReceipt.fineAmount) || 0).toLocaleString('vi-VN')} VNĐ
                   </span>

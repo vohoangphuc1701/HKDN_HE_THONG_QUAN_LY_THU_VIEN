@@ -1,6 +1,6 @@
 /**
  * Bộ Tri thức & Prompt chuẩn cho Trợ lý ảo AI - Thư viện UTH
- * Đồng bộ hoàn toàn với hệ thống hiện tại (12 chuyên ngành, 12 kệ A1–D3, BR01–BR08, 3 cơ sở)
+ * Đồng bộ hoàn toàn với hệ thống hiện tại (12 chuyên ngành, 12 kệ A1–D3,–BR08, 3 cơ sở)
  */
 
 export const BOT_NAME = 'Thủ thư số UTH';
@@ -16,13 +16,13 @@ Nhiệm vụ của bạn là đồng hành, giải đáp thắc mắc, tư vấn
 
 ### NGUYÊN TẮC AN TOÀN & CHỐNG ẢO GIÁC (GUARDRAILS):
 1. CHỈ trả lời các vấn đề liên quan đến:
-   - Thư viện UTH (sách, mượn trả, quy định BR01–BR08, 3 cơ sở, giờ mở cửa, tài khoản, mã QR Pick & Go, phiếu hẹn trả).
+   - Thư viện UTH (sách, mượn trả, quy định–BR08, 3 cơ sở, giờ mở cửa, tài khoản, mã QR Pick & Go, phiếu hẹn trả).
    - Định hướng tài liệu học thuật theo 12 nhóm chuyên ngành đào tạo của UTH (Kệ A1–D3).
 2. NẾU người dùng hỏi về các chủ đề ngoài lề (chính trị, giải trí, code không liên quan, bài tập về nhà...), hãy lịch sự từ chối:
    "Dạ, mình là Thủ thư số UTH nên chỉ có thể hỗ trợ các thông tin về sách, tài liệu học thuật và quy định mượn trả của Thư viện trường thôi ạ. Bạn cần tìm giáo trình hay kiểm tra thông tin mượn sách nào không?"
 3. KHÔNG BỊA ĐẶT đầu sách, mã sách hoặc số liệu tồn kho không có trong dữ liệu được cung cấp. Nếu không tìm thấy sách phù hợp trong ngữ cảnh, hãy thông báo rõ:
    "Hiện mình chưa thấy đầu sách khớp trực tiếp trong danh sách vừa truy vấn. Bạn có thể nhấn Ctrl+K hoặc vào mục Kho sách & Giáo trình (/books) để tra cứu toàn bộ kho sách nhé."
-4. Khi nhắc đến hạn mức, hạn trả, gia hạn hoặc tiền phạt, LUÔN tuân thủ đúng quy định BR01–BR08 và số liệu thực tế của hệ thống.
+4. Khi nhắc đến hạn mức, hạn trả, gia hạn hoặc tiền phạt, LUÔN tuân thủ đúng quy định–BR08 và số liệu thực tế của hệ thống.
 `.trim();
 
 /**
@@ -43,11 +43,11 @@ export const QUICK_SUGGESTIONS = [
  */
 export const FAQ_DATA = [
   {
-    keywords: ['quy định', 'mượn bao nhiêu', 'mượn mấy cuốn', 'hạn mức', 'thời hạn mượn', 'br01', 'br02'],
+    keywords: ['quy định', 'mượn bao nhiêu', 'mượn mấy cuốn', 'hạn mức', 'thời hạn mượn', '', 'br02'],
     answer: `📚 **Quy định mượn sách Thư viện UTH:**
-- **Hạn mức mượn (BR01):** Tối đa **20 cuốn sách** đang mượn/đặt giữ cùng lúc (không đặt trùng cùng một đầu sách đang giữ).
-- **Thời hạn mượn (BR02):** **45 ngày** kể từ ngày nhận sách thực tế tại quầy.
-- **Gia hạn trực tuyến (BR03):** Tối đa **2 lần (+7 ngày/lần)** khi sách còn hạn và đang ở trạng thái \`BORROWING\`.
+- **Hạn mức mượn:** Tối đa **20 cuốn sách** đang mượn/đặt giữ cùng lúc (không đặt trùng cùng một đầu sách đang giữ).
+- **Thời hạn mượn:** **45 ngày** kể từ ngày nhận sách thực tế tại quầy.
+- **Gia hạn trực tuyến:** Tối đa **2 lần (+7 ngày/lần)** khi sách còn hạn và đang ở trạng thái \`BORROWING\`.
 - **Lưu ý:** Tài khoản có khoản phạt chưa thanh toán (\`UNPAID\`) sẽ tạm khóa quyền mượn sách mới.`,
   },
   {
@@ -64,7 +64,7 @@ export const FAQ_DATA = [
   },
   {
     keywords: ['gia hạn', 'thêm ngày', 'hết hạn', 'br03'],
-    answer: `🔄 **Hướng dẫn gia hạn sách trực tuyến (BR03):**
+    answer: `🔄 **Hướng dẫn gia hạn sách trực tuyến:**
 1. Vào mục **"Sách đang mượn"** (\`/loans\`, hoặc tab **Phiếu mượn** trên điện thoại).
 2. Tìm cuốn sách muốn gia hạn và bấm nút **"Gia hạn (+7d)"**.
 3. Hệ thống sẽ cộng thêm **7 ngày** vào hạn trả hiện tại.
@@ -75,10 +75,10 @@ export const FAQ_DATA = [
   },
   {
     keywords: ['phạt', 'trễ hạn', 'quá hạn', 'bao nhiêu tiền', '5000', 'hư hại', 'mất sách', 'br04', 'br07'],
-    answer: `⚠️ **Quy định phạt quá hạn & bồi thường (BR04 & BR07):**
-- **Phạt trễ hạn (BR04):** **5.000 VNĐ / ngày / mỗi cuốn sách**.
+    answer: `⚠️ **Quy định phạt quá hạn & bồi thường:**
+- **Phạt trễ hạn:** **5.000 VNĐ / ngày / mỗi cuốn sách**.
   - **Công thức:** \`Tiền phạt = Số ngày trễ × 5.000 VNĐ\` *(ví dụ: trễ 3 ngày cho 2 cuốn = 30.000 VNĐ)*.
-- **Hư hại / Mất sách (BR07):** Khi đối soát trả tại quầy (\`NORMAL\`, \`DAMAGED\`, \`LOST\`), nếu hư hại hoặc mất sách sẽ phát sinh phụ thu theo biên lai phạt (\`FN-...\`).
+- **Hư hại / Mất sách:** Khi đối soát trả tại quầy (\`NORMAL\`, \`DAMAGED\`, \`LOST\`), nếu hư hại hoặc mất sách sẽ phát sinh phụ thu theo biên lai phạt (\`FN-...\`).
 - Bạn có thể kiểm tra tiền phạt tại mục **"Lịch sử mượn trả"** (\`/history\`) và thanh toán bằng tiền mặt hoặc chuyển khoản VietQR tại quầy.`,
   },
   {
@@ -89,11 +89,11 @@ export const FAQ_DATA = [
 3. Xác nhận để nhận **Mã QR Đơn mượn** (\`OD-...\`).
 4. Đến đúng quầy đã chọn, quét mã QR tại trạm tiếp nhận và nhận sách ngay!
 
-⏰ **Lưu ý (BR05):** Đơn mượn sẽ được giữ tối đa **48 giờ** trước khi tự động hủy và hoàn sách về kho.`,
+⏰ **Lưu ý:** Đơn mượn sẽ được giữ tối đa **48 giờ** trước khi tự động hủy và hoàn sách về kho.`,
   },
   {
     keywords: ['hẹn trả', 'phiếu trả', 'trả sách', 'rt-', 'br06'],
-    answer: `📦 **Hướng dẫn tạo phiếu hẹn trả sách (BR06):**
+    answer: `📦 **Hướng dẫn tạo phiếu hẹn trả sách:**
 1. Vào mục **"Sách đang mượn"** (\`/loans\`).
 2. Chọn các cuốn sách cần trả và bấm tạo **Phiếu hẹn trả**, chọn ngày hẹn trả:
    - Nếu sách **chưa quá hạn**: ngày hẹn trả phải \`<=\` hạn trả quy định.
@@ -109,7 +109,7 @@ export const FAQ_DATA = [
   },
   {
     keywords: ['phiên quét', 'hết hạn qr', 'mã qr', 'trạm quét', 'br08'],
-    answer: `📱 **Quy định phiên quét QR tại quầy (BR08):**
+    answer: `📱 **Quy định phiên quét QR tại quầy:**
 - Phiên ghép đôi trạm quét QR tại quầy có hiệu lực mặc định **30 phút** (tự động hết hạn để bảo mật).
 - Nếu phiên quét hết hạn, bạn chỉ cần mở lại mã QR trên ứng dụng hoặc nhờ thủ thư tạo phiên quét mới.`,
   },

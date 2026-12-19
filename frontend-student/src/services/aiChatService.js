@@ -337,7 +337,7 @@ ${personalSummary}
 HƯỚNG DẪN BỔ SUNG:
 - Khi sinh viên hỏi về một ngành học hoặc chủ đề, hãy tra cứu danh mục sách UTH ở mục 2, liệt kê rõ Tên sách, Tác giả, Mã sách, Hình thức tài liệu, Vị trí kệ và Số lượng còn sẵn (kèm CS1/CS2/CS3 nếu có).
 - Luôn hoàn thành trọn vẹn câu trả lời, không dừng lửng giữa chừng.
-- Tuân thủ đúng quy định: BR01 (tối đa 20 cuốn, khóa mượn nếu có nợ phạt UNPAID), BR02 (45 ngày), BR03 (gia hạn tối đa 2 lần, mỗi lần +7 ngày tại mục Sách đang mượn /loans), BR04 (phạt trễ 5.000đ/ngày/cuốn), BR05 (giữ đơn Pick & Go 48 giờ), BR06 (hẹn trả RT-...), BR07 (đối soát hư hại/mất sách), BR08 (phiên QR 30 phút).
+- Tuân thủ đúng quy định: (tối đa 20 cuốn, khóa mượn nếu có nợ phạt UNPAID), BR02 (45 ngày), BR03 (gia hạn tối đa 2 lần, mỗi lần +7 ngày tại mục Sách đang mượn /loans), BR04 (phạt trễ 5.000đ/ngày/cuốn), BR05 (giữ đơn Pick & Go 48 giờ), BR06 (hẹn trả RT-...), BR07 (đối soát hư hại/mất sách), BR08 (phiên QR 30 phút).
 - Hướng dẫn sinh viên dùng phím tắt Ctrl+K hoặc vào mục Kho sách & Giáo trình (/books) để lọc theo 12 chuyên ngành, hình thức tài liệu và 3 cơ sở.
 `.trim();
 }
@@ -389,8 +389,8 @@ function buildOfflinePersonalAnswer(personalContext, flags) {
       0
     );
     return unpaidFines.length
-      ? `⚠️ Tài khoản của bạn đang có **${unpaidFines.length} khoản phạt chưa thanh toán**, tổng **${total.toLocaleString('vi-VN')} đ**.\n\nBạn cần thanh toán nợ phạt tại quầy (tiền mặt hoặc VietQR) để mở khóa quyền mượn sách mới (BR01). Chi tiết xem tại mục **Lịch sử mượn trả** (\`/history\`).`
-      : `✅ Tài khoản của bạn hiện **không có khoản phạt chưa thanh toán**.\n\nBạn còn hạn mức mượn **${eligibility?.remainingQuota ?? Math.max(0, 20 - loans.length)}/20 cuốn** (BR01).`;
+      ? `⚠️ Tài khoản của bạn đang có **${unpaidFines.length} khoản phạt chưa thanh toán**, tổng **${total.toLocaleString('vi-VN')} đ**.\n\nBạn cần thanh toán nợ phạt tại quầy (tiền mặt hoặc VietQR) để mở khóa quyền mượn sách mới. Chi tiết xem tại mục **Lịch sử mượn trả** (\`/history\`).`
+      : `✅ Tài khoản của bạn hiện **không có khoản phạt chưa thanh toán**.\n\nBạn còn hạn mức mượn **${eligibility?.remainingQuota ?? Math.max(0, 20 - loans.length)}/20 cuốn**.`;
   }
 
   if (flags.isOrderQuery) {
@@ -401,12 +401,12 @@ function buildOfflinePersonalAnswer(personalContext, flags) {
       (o) =>
         `- **${o.orderCode || `OD-${o.id}`}** — Trạng thái: \`${o.status}\` — Ngày hẹn: ${formatDateVi(o.pickupDate)}`
     );
-    return `⚡ **Đơn đặt mượn Pick & Go đang chờ của bạn:**\n${orderLines.join('\n')}\n\n⏰ Lưu ý (BR05): Đơn sẵn sàng được giữ tại quầy tối đa **48 giờ**.`;
+    return `⚡ **Đơn đặt mượn Pick & Go đang chờ của bạn:**\n${orderLines.join('\n')}\n\n⏰ Lưu ý: Đơn sẵn sàng được giữ tại quầy tối đa **48 giờ**.`;
   }
 
   if (flags.isReturnTicketQuery) {
     if (pendingReturns.length === 0) {
-      return `📦 Hiện bạn không có phiếu hẹn trả sách nào đang chờ đối soát.\n\nĐể tạo phiếu trả (\`RT-...\`), hãy vào mục **Sách đang mượn** (\`/loans\`), chọn sách và đặt ngày hẹn trả (BR06).`;
+      return `📦 Hiện bạn không có phiếu hẹn trả sách nào đang chờ đối soát.\n\nĐể tạo phiếu trả (\`RT-...\`), hãy vào mục **Sách đang mượn** (\`/loans\`), chọn sách và đặt ngày hẹn trả.`;
     }
     const ticketLines = pendingReturns.slice(0, 6).map(
       (t) =>
@@ -420,7 +420,7 @@ function buildOfflinePersonalAnswer(personalContext, flags) {
       unpaidFines.length > 0
         ? `\n\n⚠️ Lưu ý: Bạn đang có **${unpaidFines.length} khoản phạt chưa thanh toán**, vui lòng hoàn tất tại \`/history\` trước khi đặt mượn mới.`
         : '';
-    return `📚 Hiện tài khoản của bạn không có sách nào đang mượn.\n\nBạn còn hạn mức mượn tối đa **20 cuốn** trong **45 ngày** (BR01–BR02).${unpaidNotice}`;
+    return `📚 Hiện tài khoản của bạn không có sách nào đang mượn.\n\nBạn còn hạn mức mượn tối đa **20 cuốn** trong **45 ngày**.${unpaidNotice}`;
   }
 
   const loanLines = loans.slice(0, 8).map((loan) => {
@@ -621,7 +621,7 @@ export async function sendMessageToAI(conversationHistory = [], userMessage) {
       fallbackAnswer = `Dạ chào bạn, hiện kết nối tới Gemini AI đang tạm thời gián đoạn. Tuy nhiên bạn vẫn có thể:
 - Nhấn tổ hợp phím **Ctrl + K** để tra cứu nhanh toàn bộ kho sách.
 - Vào mục **Kho sách & Giáo trình** (\`/books\`) để lọc theo **12 chuyên ngành**, **3 hình thức tài liệu** và **3 cơ sở (CS1/CS2/CS3)**.
-- Xem quy định: Mượn tối đa **20 cuốn** trong **45 ngày** (BR01–BR02), gia hạn **2 lần (+7 ngày)** (BR03), phạt trễ **5.000đ/ngày/cuốn** (BR04).`;
+- Xem quy định: Mượn tối đa **20 cuốn** trong **45 ngày**, gia hạn **2 lần (+7 ngày)**, phạt trễ **5.000đ/ngày/cuốn**.`;
     }
 
     const matchedBooks = extractRelatedBooks(fallbackAnswer, userMessage, catalogBooks);

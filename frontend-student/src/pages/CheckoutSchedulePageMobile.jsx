@@ -26,7 +26,7 @@ import ReturnQrModal from '../components/common/ReturnQrModal';
  * Mục đích: Sinh viên chọn ngày hẹn nhận sách (Pick & Go) hoặc hẹn trả sớm.
  * Phạm vi: 375px – 1023px · Không chỉnh sửa code Desktop TV3 / Admin TV6 / Backend TV4-5.
  * Quy tắc nghiệp vụ:
- *   BR01 – Tối đa 20 cuốn / lần mượn.
+ * – Tối đa 20 cuốn / lần mượn.
  *   BR02 – Thời hạn mượn 45 ngày kể từ khi nhận tại quầy.
  *   BR05 – Hệ thống tự động hủy đơn và phục hồi kho sau 48h không đến lấy.
  */
@@ -287,7 +287,7 @@ export default function CheckoutSchedulePageMobile({
       return;
     }
     if (isReturn && maxReturnDateInfo.iso && effectivePickupDate > maxReturnDateInfo.iso) {
-      const msg = `Ngày hẹn trả không được vượt quá hạn trả (${maxReturnDateInfo.vi}) theo quy định BR06!`;
+      const msg = `Ngày hẹn trả không được vượt quá hạn trả (${maxReturnDateInfo.vi})!`;
       setErrorMessage(msg);
       if (onShowToast) onShowToast(msg);
       return;
@@ -309,7 +309,7 @@ export default function CheckoutSchedulePageMobile({
         generatedCode = res?.ticketCode || res?.code || fallbackCode;
         qrCodeBase64 = res?.qrCodeBase64 || null;
       } else {
-        // Kiểm tra quy định BR01 (nợ phạt UNPAID hoặc vượt hạn mức 20 cuốn)
+        // Kiểm tra quy định (nợ phạt UNPAID hoặc vượt hạn mức 20 cuốn)
         const eligibility = await borrowApi.checkStudentBorrowEligibility({
           addingCount: cartItems.length,
         });
@@ -570,7 +570,7 @@ export default function CheckoutSchedulePageMobile({
         {/* Badge BR05 */}
         {!isReturn && (
           <span className="shrink-0 text-[10px] font-bold text-amber-900 bg-amber-300 px-2 py-0.5 rounded-full">
-            Giữ 48h (BR05)
+            Giữ 48h
           </span>
         )}
       </header>
@@ -587,7 +587,7 @@ export default function CheckoutSchedulePageMobile({
                 {isReturn ? 'Sách cần trả' : 'Tài liệu trong đơn'}
               </h2>
             </div>
-            {/* Thanh slot BR01 */}
+            {/* Thanh slot */}
             {!isReturn && (
               <span className="text-[10px] font-mono font-bold text-amber-300">
                 {bookCount} / 20 cuốn
@@ -742,11 +742,11 @@ export default function CheckoutSchedulePageMobile({
             </h2>
             {!isReturn ? (
               <span className="text-[10px] text-amber-700 font-bold bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-                Tối đa 48h (BR05)
+                Tối đa 48h
               </span>
             ) : maxReturnDateInfo.vi ? (
               <span className="text-[10px] text-rose-700 font-bold bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
-                Tối đa {maxReturnDateInfo.vi} (BR06)
+                Tối đa {maxReturnDateInfo.vi}
               </span>
             ) : null}
           </div>
@@ -779,12 +779,11 @@ export default function CheckoutSchedulePageMobile({
             {!isReturn ? (
               <p className="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
                 <Info className="w-3 h-3 shrink-0" />
-                Đặt lịch trong vòng 7 ngày tới; đơn giữ quầy 48h kể từ giờ hẹn (BR05).
+                Đặt lịch trong vòng 7 ngày tới; đơn giữ quầy 48h kể từ giờ hẹn.
               </p>
             ) : maxReturnDateInfo.vi ? (
               <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-0.5">
-                <Info className="w-3 h-3 shrink-0" />
-                Theo quy định BR06, ngày hẹn trả sớm không được vượt quá hạn trả {maxReturnDateInfo.vi}.
+                <Info className="w-3 h-3 shrink-0" />, Ngày hẹn trả sớm không được vượt quá hạn trả {maxReturnDateInfo.vi}.
               </p>
             ) : null}
           </div>
@@ -865,13 +864,13 @@ export default function CheckoutSchedulePageMobile({
                   <strong>Bàn giao nhanh:</strong> Thủ thư gom sẵn tài liệu vào khay chờ trước giờ bạn tới.
                 </li>
                 <li>
-                  • <strong>Thời hạn mượn (BR02):</strong> 45 ngày kể từ khi nhận tại quầy.
+                  • <strong>Thời hạn mượn:</strong> 45 ngày kể từ khi nhận tại quầy.
                 </li>
                 <li>
-                  • <strong>Bảo lưu đơn (BR05):</strong> Hủy tự động & phục hồi kho sau 48h không đến lấy.
+                  • <strong>Bảo lưu đơn:</strong> Hủy tự động & phục hồi kho sau 48h không đến lấy.
                 </li>
                 <li>
-                  • <strong>Gia hạn (BR03):</strong> Tối đa 2 lần (+7 ngày/lần) trực tuyến trên hệ thống.
+                  • <strong>Gia hạn:</strong> Tối đa 2 lần (+7 ngày/lần) trực tuyến trên hệ thống.
                 </li>
               </>
             ) : (
@@ -880,10 +879,10 @@ export default function CheckoutSchedulePageMobile({
                   • <strong>Trả nhanh:</strong> Quét mã QR tại quầy, thủ thư xác nhận trong dưới 30 giây.
                 </li>
                 <li>
-                  • <strong>Phí trễ hạn (BR04):</strong> 5.000 VNĐ / ngày / cuốn, tính tự động trên hệ thống.
+                  • <strong>Phí trễ hạn:</strong> 5.000 VNĐ / ngày / cuốn, tính tự động trên hệ thống.
                 </li>
                 <li>
-                  • <strong>Phong toả (BR06):</strong> Tài khoản bị khoá nếu còn phí chưa thanh toán.
+                  • <strong>Phong toả:</strong> Tài khoản bị khoá nếu còn phí chưa thanh toán.
                 </li>
               </>
             )}

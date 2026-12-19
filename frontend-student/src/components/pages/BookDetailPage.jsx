@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
@@ -144,7 +144,7 @@ export default function BookDetailPage({
     {
       id: 2,
       barcode: `${book.code || 'UTH'}-CS2`,
-      campus: 'Cơ sở 2 (Trương Văn Hải, Thủ Đức)',
+      campus: 'Cơ sở 2 (Số 10, Đường số 12, P. An Khánh, TP. Thủ Đức)',
       location: `${shelfLabel} · Kho Cơ sở 2`,
       qty: Number(campusStock.CS2) || 0,
       status: (Number(campusStock.CS2) || 0) > 0 ? 'AVAILABLE' : 'BORROWED',
@@ -157,7 +157,7 @@ export default function BookDetailPage({
     {
       id: 3,
       barcode: `${book.code || 'UTH'}-CS3`,
-      campus: 'Cơ sở 3 (Tô Ký, Quận 12)',
+      campus: 'Cơ sở 3 (Số 70, Đường Tô Ký, P. Trung Mỹ Tây, Quận 12)',
       location: `${shelfLabel} · Kho Cơ sở 3`,
       qty: Number(campusStock.CS3) || 0,
       status: (Number(campusStock.CS3) || 0) > 0 ? 'AVAILABLE' : 'BORROWED',
@@ -477,27 +477,28 @@ export default function BookDetailPage({
               </span>
             </div>
             <div className="space-y-2 text-xs">
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                  <span className="font-semibold text-slate-800">Cơ sở 1 (Số 2 Võ Oanh, Bình Thạnh)</span>
+              {[
+                { label: 'Cơ sở 1 (Số 2 Võ Oanh, Bình Thạnh)', qty: Number(campusStock.CS1) || 0 },
+                { label: 'Cơ sở 2 (Số 10, Đường số 12, P. An Khánh, TP. Thủ Đức)', qty: Number(campusStock.CS2) || 0 },
+                { label: 'Cơ sở 3 (Số 70, Đường Tô Ký, P. Trung Mỹ Tây, Quận 12)', qty: Number(campusStock.CS3) || 0 },
+              ].map((c) => (
+                <div
+                  key={c.label}
+                  className={`flex items-center justify-between p-2.5 rounded-xl border ${
+                    c.qty > 0
+                      ? 'bg-emerald-50/70 border-emerald-200/70'
+                      : 'bg-slate-50 border-slate-200/80'
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <span className={`w-2 h-2 rounded-full ${c.qty > 0 ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+                    <span className={`font-semibold ${c.qty > 0 ? 'text-slate-800' : 'text-slate-700'}`}>{c.label}</span>
+                  </div>
+                  <span className={`font-bold tabular-nums ${c.qty > 0 ? 'text-emerald-800' : 'text-slate-500'}`}>
+                    {c.qty > 0 ? `${c.qty} bản sao` : 'Tạm hết / Đang mượn'}
+                  </span>
                 </div>
-                <span className="font-bold text-emerald-800 tabular-nums">2 bản sao</span>
-              </div>
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                  <span className="font-semibold text-slate-800">Cơ sở 2 (Trương Văn Hải, Thủ Đức)</span>
-                </div>
-                <span className="font-bold text-emerald-800 tabular-nums">1 bản sao</span>
-              </div>
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-slate-400" />
-                  <span className="font-semibold text-slate-700">Cơ sở 3 (Tô Ký, Quận 12)</span>
-                </div>
-                <span className="font-bold text-slate-500 tabular-nums">Đang được mượn</span>
-              </div>
+              ))}
             </div>
           </div>
         </div>
@@ -620,7 +621,7 @@ export default function BookDetailPage({
 
                 <div className="flex items-center gap-2 text-xs text-teal-100/90 font-medium pt-2 border-t border-white/10">
                   <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>Miễn phí 100% cho sinh viên UTH · Nhận sách bằng mã QR tại quầy · Giữ đơn 48h (BR05)</span>
+                  <span>Miễn phí 100% cho sinh viên UTH · Nhận sách bằng mã QR tại quầy · Giữ đơn 48h</span>
                 </div>
               </div>
             </div>
@@ -644,7 +645,7 @@ export default function BookDetailPage({
                 </div>
                 <div className="bg-slate-50/90 hover:bg-teal-50/40 p-3.5 rounded-xl border border-slate-200/80 transition-colors">
                   <span className="text-slate-400 block text-[11px] font-medium">Số trang</span>
-                  <strong className="text-slate-800 font-bold block mt-1 tabular-nums">{book.pages || 320} trang</strong>
+                  <strong className="text-slate-800 font-bold block mt-1 tabular-nums">{book.pageCount ?? book.pages ?? 320} trang</strong>
                 </div>
                 <div className="bg-slate-50/90 hover:bg-teal-50/40 p-3.5 rounded-xl border border-slate-200/80 transition-colors">
                   <span className="text-slate-400 block text-[11px] font-medium">Ngôn ngữ</span>
@@ -673,21 +674,21 @@ export default function BookDetailPage({
                 <div className="p-3.5 rounded-xl bg-sky-50/90 border border-sky-200 flex items-start gap-2.5">
                   <Clock className="w-4 h-4 text-sky-700 shrink-0 mt-0.5" />
                   <div>
-                    <strong className="block text-sky-950 font-bold">Thời hạn: 45 ngày (BR02)</strong>
+                    <strong className="block text-sky-950 font-bold">Thời hạn: 45 ngày</strong>
                     <span className="text-[11px] text-sky-700">Tính từ lúc nhận tại quầy</span>
                   </div>
                 </div>
                 <div className="p-3.5 rounded-xl bg-teal-50/90 border border-teal-200 flex items-start gap-2.5">
                   <Calendar className="w-4 h-4 text-[#00666B] shrink-0 mt-0.5" />
                   <div>
-                    <strong className="block text-teal-950 font-bold">Gia hạn: 2 lần (+7d) (BR03)</strong>
+                    <strong className="block text-teal-950 font-bold">Gia hạn: 2 lần (+7d)</strong>
                     <span className="text-[11px] text-teal-700">Trực tuyến khi chưa quá hạn</span>
                   </div>
                 </div>
                 <div className="p-3.5 rounded-xl bg-amber-50/90 border border-amber-200 flex items-start gap-2.5">
                   <ShieldCheck className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                   <div>
-                    <strong className="block text-amber-950 font-bold">Phạt trễ: 5.000đ/ngày (BR04)</strong>
+                    <strong className="block text-amber-950 font-bold">Phạt trễ: 5.000đ/ngày</strong>
                     <span className="text-[11px] text-amber-700">Minh bạch công thức tính</span>
                   </div>
                 </div>

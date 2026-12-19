@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+﻿import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   Send,
   Bot,
@@ -16,7 +16,7 @@ const PADDING = 20; // Khoảng cách an toàn so với mép màn hình
 const createWelcomeMessage = () => ({
   id: 'welcome',
   role: 'model',
-  text: `Dạ chào bạn! 👋 Mình là **${BOT_NAME}**.\n\nMình có thể hỗ trợ bạn tra cứu kho sách 12 chuyên ngành UTH (Kệ A1–D3), kiểm tra sách đang mượn / đơn đặt Pick & Go / phiếu hẹn trả / nợ phạt, giải đáp quy định BR01–BR08 và thông tin 3 cơ sở đào tạo.\n\nBạn đang cần hỗ trợ điều gì hôm nay?`,
+  text: `Dạ chào bạn! 👋 Mình là **${BOT_NAME}**.\n\nMình có thể hỗ trợ bạn tra cứu kho sách 12 chuyên ngành UTH (Kệ A1–D3), kiểm tra sách đang mượn / đơn đặt Pick & Go / phiếu hẹn trả / nợ phạt, giải đáp quy định thư viện và thông tin 3 cơ sở đào tạo.\n\nBạn đang cần hỗ trợ điều gì hôm nay?`,
   timestamp: new Date(),
 });
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import {
   MapPin,
   CheckCircle2,
@@ -14,8 +14,8 @@ import borrowApi from '../services/borrowApi';
 
 /**
  * CheckoutSchedulePage - Màn hình Xác nhận Đơn mượn & Đặt lịch hẹn Pick & Go (TV3 - Desktop)
- * Tuân thủ đầy đủ các quy tắc nghiệp vụ BR01 - BR08 của Thư viện UTH:
- * - BR01: Quản lý hạn mức tối đa 20 cuốn / sinh viên. Chặn nếu có nợ phạt.
+ * Tuân thủ đầy đủ các quy tắc nghiệp vụ - BR08 của Thư viện UTH:
+ * -: Quản lý hạn mức tối đa 20 cuốn / sinh viên. Chặn nếu có nợ phạt.
  * - BR02: Thời hạn mượn mặc định 45 ngày kể từ khi nhận sách tại quầy.
  * - BR03: Quy định gia hạn online tối đa 2 lần (+7 ngày/lần).
  * - BR04: Minh bạch tiền phạt 5.000 VNĐ / ngày / cuốn nếu trễ hạn.
@@ -129,11 +129,23 @@ export default function CheckoutSchedulePagePC({
     e.preventDefault();
     if (cartItems.length === 0) return;
 
+    const outOfStockItems = cartItems.filter(
+      (b) => typeof b?.availableQuantity === 'number' && b.availableQuantity <= 0
+    );
+    if (outOfStockItems.length > 0) {
+      setErrorMessage(
+        `Không thể đặt mượn vì có ${outOfStockItems.length} cuốn đã tạm hết hàng: ${outOfStockItems
+          .map((b) => `"${b.title}"`)
+          .join(', ')}. Vui lòng xóa khỏi giỏ trước khi xác nhận.`
+      );
+      return;
+    }
+
     setIsSubmitting(true);
     setErrorMessage('');
 
     try {
-      // 1. Kiểm tra quy định BR01 (Chặn nếu có nợ phạt hoặc vượt hạn mức 5 cuốn)
+      // 1. Kiểm tra quy định (Chặn nếu có nợ phạt hoặc vượt hạn mức 5 cuốn)
       const eligibility = await borrowApi.checkStudentBorrowEligibility({
         addingCount: cartItems.length,
       });
@@ -162,14 +174,14 @@ export default function CheckoutSchedulePagePC({
         pickupAddress: selectedCampusObj.address,
         pickupCounter: selectedCampusObj.counter,
         dueDate: result.expectedDueDate
-          ? `${String(result.expectedDueDate).split('-').reverse().join('/')} (45 ngày - BR02)`
-          : '45 ngày kể từ khi ký nhận tại quầy (BR02)',
+          ? `${String(result.expectedDueDate).split('-').reverse().join('/')} (45 ngày)`
+          : '45 ngày kể từ khi ký nhận tại quầy',
         books: [...cartItems],
         totalBooks: cartItems.length,
         status: result.status || 'NEW',
         studentNote: studentNote.trim(),
         createdAt: new Date().toLocaleDateString('vi-VN'),
-        expireTime48h: '48 giờ sau khi đơn được soạn sẵn (BR05)',
+        expireTime48h: '48 giờ sau khi đơn được soạn sẵn',
         qrCodeBase64: result.qrCodeBase64,
       };
 
@@ -252,11 +264,11 @@ export default function CheckoutSchedulePagePC({
           <div className="flex items-center gap-3 shrink-0">
             <div className="px-4 py-2.5 bg-white/10 backdrop-blur-md rounded-2xl border border-white/15 text-center">
               <span className="text-[10px] font-bold uppercase tracking-wider text-teal-200/80 block">Số lượng</span>
-              <strong className="text-sm font-black text-amber-300 font-mono">{cartItems.length} / 20 cuốn (BR01)</strong>
+              <strong className="text-sm font-black text-amber-300 font-mono">{cartItems.length} / 20 cuốn</strong>
             </div>
             <div className="px-4 py-2.5 bg-white/10 backdrop-blur-md rounded-2xl border border-white/15 text-center">
               <span className="text-[10px] font-bold uppercase tracking-wider text-teal-200/80 block">Thời hạn</span>
-              <strong className="text-sm font-black text-white font-mono">45 ngày (BR02)</strong>
+              <strong className="text-sm font-black text-white font-mono">45 ngày</strong>
             </div>
           </div>
         </div>
@@ -376,15 +388,15 @@ export default function CheckoutSchedulePagePC({
             <div className="p-4 bg-slate-50/70 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-600">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Thời hạn mượn: <strong>45 ngày</strong> (BR02)</span>
+                <span>Thời hạn mượn: <strong>45 ngày</strong></span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#00666B] shrink-0" />
-                <span>Gia hạn trực tuyến: <strong>+7 ngày</strong> (BR03)</span>
+                <span>Gia hạn trực tuyến: <strong>+7 ngày</strong></span>
               </div>
               <div className="flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
-                <span>Phạt quá hạn: <strong>5.000đ/ngày</strong> (BR04)</span>
+                <span>Phạt quá hạn: <strong>5.000đ/ngày</strong></span>
               </div>
             </div>
           </div>
@@ -531,18 +543,18 @@ export default function CheckoutSchedulePagePC({
               </div>
             </div>
 
-            {/* 4. Cảnh báo cam kết giữ chỗ 48h (BR05) */}
+            {/* 4. Cảnh báo cam kết giữ chỗ 48h */}
             <div className="p-3.5 bg-amber-50 rounded-2xl border border-amber-200/90 text-xs text-amber-900 space-y-1.5">
               <div className="flex items-center gap-2 font-bold text-amber-900">
                 <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-                <span>Lưu ý quan trọng về đơn mượn (BR05)</span>
+                <span>Lưu ý quan trọng về đơn mượn</span>
               </div>
               <p className="text-[11px] text-amber-800 leading-relaxed">
                 Đơn hàng sẽ được tự động hủy và sách chuyển lại về kho chung nếu bạn không đến quét QR nhận sách trong vòng <strong>48 giờ</strong> kể từ thời điểm hẹn.
               </p>
             </div>
 
-            {/* Thông báo lỗi nghiệp vụ BR01 nếu có */}
+            {/* Thông báo lỗi nghiệp vụ nếu có */}
             {errorMessage && (
               <div className="p-3.5 bg-rose-50 rounded-2xl border border-rose-200 text-xs text-rose-800 space-y-1 animate-in fade-in duration-200">
                 <div className="flex items-center gap-2 font-bold text-rose-900">
@@ -559,7 +571,11 @@ export default function CheckoutSchedulePagePC({
             <div className="space-y-2 pt-2">
               <button
                 type="submit"
-                disabled={isSubmitting || cartItems.length === 0}
+                disabled={
+                  isSubmitting ||
+                  cartItems.length === 0 ||
+                  cartItems.some((b) => typeof b?.availableQuantity === 'number' && b.availableQuantity <= 0)
+                }
                 className={`w-full py-3.5 px-4 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md active:scale-95 ${
                   isSubmitting
                     ? 'bg-slate-400 text-white cursor-wait'

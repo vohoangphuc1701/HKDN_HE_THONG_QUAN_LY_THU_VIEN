@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import LoansTableViewPC from '../components/responsive/LoansTableViewPC';
 import LoansCardListMobile from '../components/responsive/LoansCardListMobile';
@@ -85,17 +85,17 @@ export default function ActiveLoansPage({ onNavigateCatalog, onShowToast }) {
             </h1>
 
             <p className="text-xs sm:text-sm text-teal-100/90 leading-relaxed font-normal">
-              Quản lý chi tiết hạn hoàn trả các giáo trình đang giữ, gia hạn trực tuyến thêm 7 ngày (BR03) và nhận sách tại quầy Pick & Go.
+              Quản lý chi tiết hạn hoàn trả các giáo trình đang giữ, gia hạn trực tuyến thêm 7 ngày và nhận sách tại quầy Pick & Go.
             </p>
 
             <div className="flex items-center gap-4 pt-1 text-xs text-teal-200/90 flex-wrap font-medium">
               <span className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-teal-300" />
-                Thời hạn mượn: 14 ngày (BR02)
+                Thời hạn mượn: 45 ngày
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-teal-300" />
-                Gia hạn online: 2 lần (+7 ngày) (BR03)
+                Gia hạn online: 2 lần (+7 ngày)
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-teal-300" />

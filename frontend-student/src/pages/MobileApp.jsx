@@ -539,6 +539,9 @@ export default function MobileApp() {
     if (newOrder) {
       setLatestPendingOrder({ mode: 'pickup', ...newOrder });
     }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('uth-orders-changed'));
+    }
     showMobileToast(`Đặt mượn thành công! Mã đơn: ${newOrder.code}`);
   };
 
