@@ -51,8 +51,7 @@ import java.util.*;
  * trùng đầu sách
  * - Phối hợp với BookService thực hiện khóa bi quan (Pessimistic Lock) trừ/hoàn
  * tồn kho
- * - Tính toán hạn trả tiêu chuẩn (45 ngày) và gia hạn trực tuyến (+7 ngày, tối
- * đa 2 lần)
+ * - Tính toán hạn trả tiêu chuẩn (45 ngày) và gia hạn (+45 ngày, tối đa 1 lần)
  */
 @Service
 @RequiredArgsConstructor
@@ -60,7 +59,7 @@ public class BorrowService {
 
     public static final int MAX_ACTIVE_BOOKS_PER_STUDENT = 20;
     public static final int STANDARD_BORROW_DAYS = 45;
-    public static final int MAX_RENEWAL_COUNT = 2;
+    public static final int MAX_RENEWAL_COUNT = 1;
     public static final int RENEWAL_EXTENSION_DAYS = 45;
     public static final BigDecimal ONLINE_RENEWAL_FEE_PER_BOOK = BigDecimal.valueOf(10000);
     public static final BigDecimal DESK_LATE_FEE_PER_DAY = BigDecimal.valueOf(5000);
@@ -381,7 +380,7 @@ public class BorrowService {
     }
 
     /**
-     * Gia hạn sách trực tuyến (+7 ngày, tối đa 2 lần; chặn toàn bộ nếu còn sách quá hạn chưa đóng phạt)
+     * Gia hạn sách trực tuyến (+45 ngày, tối đa 1 lần; chặn toàn bộ nếu còn sách quá hạn chưa đóng phạt)
      */
     @Transactional
     public Map<String, Object> renewBorrowedBook(Long borrowDetailId, User currentUser) {

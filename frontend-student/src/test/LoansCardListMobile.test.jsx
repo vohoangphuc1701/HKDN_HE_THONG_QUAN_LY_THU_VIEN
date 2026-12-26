@@ -18,7 +18,7 @@ vi.mock('../services/returnApi', async (importOriginal) => {
   const actual = await importOriginal();
   return {
     ...actual,
-    MAX_RENEWALS_ALLOWED: 2,
+    MAX_RENEWALS_ALLOWED: 1,
     returnApi: {
       ...actual.returnApi,
       renewBook: vi.fn().mockResolvedValue({ success: true }),
