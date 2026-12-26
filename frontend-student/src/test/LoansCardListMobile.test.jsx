@@ -18,7 +18,7 @@ vi.mock('../services/returnApi', async (importOriginal) => {
   const actual = await importOriginal();
   return {
     ...actual,
-    MAX_RENEWALS_ALLOWED: 2,
+    MAX_RENEWALS_ALLOWED: 1,
     returnApi: {
       ...actual.returnApi,
       renewBook: vi.fn().mockResolvedValue({ success: true }),
@@ -135,7 +135,7 @@ describe('LoansCardListMobile Component (TV2 Mobile Web)', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getAllByText('DH-UTH-REAL-505').length).toBeGreaterThanOrEqual(2);
+      expect(screen.getAllByText('DH-UTH-REAL-505').length).toBeGreaterThanOrEqual(1);
     });
 
     expect(screen.getAllByText(/Đang gom sách/i).length).toBeGreaterThanOrEqual(1);
@@ -163,7 +163,7 @@ describe('LoansCardListMobile Component (TV2 Mobile Web)', () => {
     expect(screen.getByText(/25\.000 VNĐ/i)).toBeInTheDocument();
   });
 
-  it('supports Select All and Deselect All for active loan cards', async () => {
+  it('opens return schedule modal from header Hẹn trả sách button and supports selecting books inside modal', async () => {
     borrowApi.getMyLoans.mockResolvedValueOnce([]);
     borrowApi.getMyFines.mockResolvedValueOnce([]);
 
@@ -175,15 +175,16 @@ describe('LoansCardListMobile Component (TV2 Mobile Web)', () => {
       />
     );
 
-    const selectAllBtn = await screen.findByRole('button', { name: /Chọn tất cả \(4\)/i });
-    fireEvent.click(selectAllBtn);
+    await waitFor(() => {
+      expect(
+        screen.getByText('Lập trình Python từ cơ bản đến nâng cao')
+      ).toBeInTheDocument();
+    });
 
-    expect(screen.getByText('Đã chọn 4 tài liệu')).toBeInTheDocument();
-
-    const deselectAllBtn = screen.getByRole('button', { name: /Bỏ chọn tất cả \(4\)/i });
-    fireEvent.click(deselectAllBtn);
-
-    expect(screen.queryByText('Đã chọn 4 tài liệu')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Hẹn trả sách/i }));
+    expect(
+      await screen.findByRole('dialog', { name: /Đặt lịch hẹn trả sách/i })
+    ).toBeInTheDocument();
   });
 
   it('does not render client-side delete loan buttons and keeps pending order book removal working', async () => {
@@ -238,7 +239,7 @@ describe('LoansCardListMobile Component (TV2 Mobile Web)', () => {
       ).toBeInTheDocument();
     });
     expect(screen.queryByText('DH-UTH-2026-089')).not.toBeInTheDocument();
-    expect(screen.getByText('Chưa có đơn chờ')).toBeInTheDocument();
+    expect(screen.queryByText(/Đơn chờ nhận & Phiếu hẹn trả/i)).not.toBeInTheDocument();
   });
 
   it('excludes RETURNED items when selecting all active loans', async () => {
@@ -277,14 +278,17 @@ describe('LoansCardListMobile Component (TV2 Mobile Web)', () => {
       />
     );
 
-    const selectAllBtn = await screen.findByRole('button', { name: /Chọn tất cả \(1\)/i });
-    fireEvent.click(selectAllBtn);
+    await waitFor(() => {
+      expect(screen.getByText('Sách đang mượn hợp lệ')).toBeInTheDocument();
+      expect(screen.getByText('Đã trả: 08/12/2026')).toBeInTheDocument();
+    });
 
-    expect(screen.getByText('Đã chọn 1 tài liệu')).toBeInTheDocument();
-    const checkboxes = screen.getAllByRole('checkbox');
-    expect(checkboxes[1]).toBeDisabled();
-    expect(screen.getByText('Đã trả thành công')).toBeInTheDocument();
-    expect(screen.getByText('Đã trả: 08/12/2026')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Hẹn trả sách/i }));
+    const dialog = await screen.findByRole('dialog', { name: /Đặt lịch hẹn trả sách/i });
+    const checkboxes = dialog.querySelectorAll('input[type="checkbox"]');
+    expect(checkboxes.length).toBe(1);
+    expect(dialog.textContent).toContain('Sách đang mượn hợp lệ');
+    expect(dialog.textContent).not.toContain('Sách đã trả trong cùng đơn');
   });
 
   it('batch renews selected eligible active loans (+45 ngày) via RenewBooksModal and closes on Escape', async () => {
@@ -316,10 +320,11 @@ describe('LoansCardListMobile Component (TV2 Mobile Web)', () => {
       />
     );
 
-    const selectAllBtn = await screen.findByRole('button', { name: /Chọn tất cả \(1\)/i });
-    fireEvent.click(selectAllBtn);
+    await waitFor(() => {
+      expect(screen.getByText('Sách đang mượn hợp lệ')).toBeInTheDocument();
+    });
 
-    const batchRenewBtn = screen.getByRole('button', { name: /Gia hạn \(\+45 ngày\)/i });
+    const batchRenewBtn = screen.getByRole('button', { name: /Gia hạn sách/i });
     fireEvent.click(batchRenewBtn);
 
     await waitFor(() => {
@@ -362,10 +367,11 @@ describe('LoansCardListMobile Component (TV2 Mobile Web)', () => {
       />
     );
 
-    const selectOverdueBtn = await screen.findByRole('button', { name: /Chọn tất cả \(1\)/i });
-    fireEvent.click(selectOverdueBtn);
+    await waitFor(() => {
+      expect(screen.getByText('Sách đang mượn hợp lệ')).toBeInTheDocument();
+    });
 
-    const scheduleBtn = await screen.findByRole('button', { name: /Hẹn lịch trả/i });
+    const scheduleBtn = screen.getByRole('button', { name: /Hẹn trả sách/i });
     fireEvent.click(scheduleBtn);
 
     expect(
@@ -402,13 +408,16 @@ describe('LoansCardListMobile Component (TV2 Mobile Web)', () => {
       />
     );
 
-    const selectOverdueBtn = await screen.findByRole('button', { name: /Chọn tất cả \(1\)/i });
-    fireEvent.click(selectOverdueBtn);
+    await waitFor(() => {
+      expect(screen.getByText('Sách quá hạn cần hẹn trả')).toBeInTheDocument();
+    });
 
-    const scheduleBtn = await screen.findByRole('button', { name: /Hẹn lịch trả/i });
+    const scheduleBtn = screen.getByRole('button', { name: /Hẹn trả sách/i });
     fireEvent.click(scheduleBtn);
 
     const dialog = await screen.findByRole('dialog', { name: /Đặt lịch hẹn trả sách/i });
+    const checkbox = dialog.querySelector('input[type="checkbox"]');
+    fireEvent.click(checkbox);
     const dateInput = dialog.querySelector('input[type="date"]');
     expect(dateInput).toHaveAttribute('min', todayIso);
     expect(dateInput).toHaveAttribute('max', maxOverdueIso);

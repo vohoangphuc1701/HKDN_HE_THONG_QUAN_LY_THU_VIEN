@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * Repository thao tác dữ liệu bảng 'borrow_details'
- * Quản lý từng cuốn sách đang mượn, gia hạn trực tuyến (+14 ngày, tối đa 1 lần) và quét quá hạn
+ * Quản lý từng cuốn sách đang mượn, gia hạn trực tuyến (+45 ngày, tối đa 1 lần) và quét quá hạn
  */
 @Repository
 public interface BorrowDetailRepository extends JpaRepository<BorrowDetail, Long> {

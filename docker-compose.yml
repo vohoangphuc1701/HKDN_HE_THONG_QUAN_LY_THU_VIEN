@@ -6,6 +6,7 @@ services:
       ACCEPT_EULA: "Y"
       MSSQL_PID: "Express"
       MSSQL_SA_PASSWORD: "${DB_PASSWORD:-Library@2026!}"
+      TZ: Asia/Ho_Chi_Minh
     ports:
       - "${DB_PORT:-1433}:1433"
     volumes:
@@ -52,6 +53,7 @@ services:
         condition: service_completed_successfully
     environment:
       PORT: 8080
+      TZ: Asia/Ho_Chi_Minh
       DB_HOST: db
       DB_PORT: 1433
       DB_NAME: "${DB_NAME:-library_db}"
@@ -65,6 +67,8 @@ services:
       MAIL_USERNAME: "${MAIL_USERNAME:-}"
       MAIL_PASSWORD: "${MAIL_PASSWORD:-}"
       APP_STUDENT_URL: "${APP_STUDENT_URL:-https://uth-library-student.vercel.app}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      GEMINI_MODEL: "${GEMINI_MODEL:-gemini-2.0-flash-lite}"
     ports:
       - "${BACKEND_PORT:-8080}:8080"
     restart: unless-stopped

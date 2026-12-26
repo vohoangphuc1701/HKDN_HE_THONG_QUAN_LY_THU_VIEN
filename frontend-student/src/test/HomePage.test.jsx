@@ -161,15 +161,14 @@ describe('HomePage Component (TV2 Mobile & Tablet)', () => {
     });
   });
 
-  it('renders Recently Viewed strip and adds Course Combo in 1 tap', async () => {
+  it('renders Recently Viewed strip and opens book detail in 1 tap', async () => {
     bookApi.getBooks.mockResolvedValueOnce({ content: MOCK_API_BOOKS });
-    const onAddBatchToCart = vi.fn();
+    const onViewDetail = vi.fn();
 
     render(
       <HomePage
         onAddToCart={vi.fn()}
-        onAddBatchToCart={onAddBatchToCart}
-        onViewDetail={vi.fn()}
+        onViewDetail={onViewDetail}
         recentlyViewedBooks={[MOCK_API_BOOKS[0]]}
       />
     );
@@ -178,12 +177,12 @@ describe('HomePage Component (TV2 Mobile & Tablet)', () => {
       expect(screen.getByText('Sách vừa xem gần đây')).toBeInTheDocument();
     });
 
-    expect(screen.getByText('Combo Giáo Trình Học Phần UTH')).toBeInTheDocument();
-    const comboBtns = screen.getAllByRole('button', { name: /Mượn trọn bộ/i });
-    expect(comboBtns.length).toBeGreaterThan(0);
+    const recentSection = screen.getByLabelText('Sách vừa xem gần đây');
+    const recentBtn = recentSection.querySelector('button');
+    expect(recentBtn).toBeTruthy();
 
-    fireEvent.click(comboBtns[0]);
-    expect(onAddBatchToCart).toHaveBeenCalledTimes(1);
+    fireEvent.click(recentBtn);
+    expect(onViewDetail).toHaveBeenCalledWith(MOCK_API_BOOKS[0]);
   });
 
   it('renders 3 UTH campuses explorer and filters books by campus in 1 tap', async () => {

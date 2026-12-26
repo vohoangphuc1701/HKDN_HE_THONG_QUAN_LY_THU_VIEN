@@ -9,15 +9,15 @@ export const CART_STORAGE_KEY = 'uth_library_cart';
 const LEGACY_CART_KEY = 'uth_library_cart_tv3';
 
 export const DEFAULT_STUDENT_PROFILE = {
-  id: 1,
-  username: '2151053001',
-  studentId: '2151053001',
-  fullName: 'Nguyễn Văn A',
-  name: 'Nguyễn Văn A',
-  initials: 'VA',
-  email: '2151053001@ut.edu.vn',
-  major: 'Công nghệ thông tin · UTH',
-  cardStatus: 'Thẻ hoạt động',
+  id: null,
+  username: '',
+  studentId: '',
+  fullName: 'Sinh viên',
+  name: 'Sinh viên',
+  initials: 'SV',
+  email: '',
+  major: '',
+  cardStatus: 'Chưa đăng nhập',
   role: 'STUDENT',
 };
 
@@ -34,7 +34,7 @@ export function getInitials(fullName = '') {
 }
 
 /**
- * Đọc thông tin sinh viên đang đăng nhập từ localStorage (fallback về mẫu thống nhất)
+ * Đọc hồ sơ sinh viên đã lưu, hoặc hồ sơ khách khi chưa đăng nhập.
  */
 export function getStoredStudentProfile() {
   try {
@@ -145,12 +145,26 @@ export function clearAuthSession() {
 /**
  * Đọc giỏ mượn từ localStorage (tương thích cả key cũ uth_library_cart_tv3)
  */
-export function loadCartItems(fallbackItems = []) {
+export function loadCartItems(fallbackItems = [], legacyDefaultBookIds = []) {
   try {
     const saved = localStorage.getItem(CART_STORAGE_KEY) || localStorage.getItem(LEGACY_CART_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed)) return parsed;
+      if (Array.isArray(parsed)) {
+        const legacyIds = new Set(legacyDefaultBookIds.map(String));
+        const storedIds = parsed.map((item) => String(item?.id ?? item?.bookId ?? ''));
+        const containsOnlyLegacyDefaults =
+          legacyIds.size > 0 &&
+          storedIds.length === legacyIds.size &&
+          new Set(storedIds).size === legacyIds.size &&
+          storedIds.every((id) => legacyIds.has(id));
+
+        if (containsOnlyLegacyDefaults) {
+          saveCartItems([]);
+          return [];
+        }
+        return parsed;
+      }
     }
   } catch (err) {
     console.warn('[studentSession] Lỗi đọc giỏ mượn từ localStorage:', err);
@@ -169,6 +183,76 @@ export function saveCartItems(items) {
   } catch (err) {
     console.warn('[studentSession] Lỗi ghi giỏ mượn vào localStorage:', err);
   }
+}
+
+export const BOOKMARKS_KEY_PREFIX = 'uth_bookmarks_';
+
+/**
+ * Khóa lưu sách quan tâm theo từng tài khoản đăng nhập (null nếu chưa đăng nhập)
+ */
+export function getBookmarksStorageKey() {
+  const user = getAuthenticatedStudent();
+  if (!user) return null;
+  const userKey = user.id ?? user.studentId ?? user.username;
+  if (!userKey) return null;
+  return `${BOOKMARKS_KEY_PREFIX}${userKey}`;
+}
+
+/**
+ * Đọc danh sách ID sách quan tâm của sinh viên hiện tại (trả về [] khi chưa đăng nhập)
+ */
+export function loadBookmarkedIds() {
+  try {
+    const key = getBookmarksStorageKey();
+    if (!key) return [];
+    const raw = localStorage.getItem(key);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Lưu danh sách ID sách quan tâm theo tài khoản đăng nhập và phát sự kiện đồng bộ
+ */
+export function saveBookmarkedIds(ids) {
+  const key = getBookmarksStorageKey();
+  if (!key) return false;
+  try {
+    const unique = Array.from(
+      new Set(
+        (Array.isArray(ids) ? ids : []).filter(
+          (id) => id !== null && id !== undefined && id !== ''
+        )
+      )
+    );
+    localStorage.setItem(key, JSON.stringify(unique));
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('uth-bookmarks-changed'));
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Thêm/bỏ 1 sách khỏi danh sách quan tâm (bắt buộc đã đăng nhập)
+ */
+export function toggleBookmarkedId(bookId) {
+  if (!hasValidAuthToken()) {
+    return { ok: false, requiresAuth: true, isBookmarked: false, ids: [] };
+  }
+  const current = loadBookmarkedIds();
+  const keyStr = String(bookId);
+  const exists = current.some((id) => String(id) === keyStr);
+  const next = exists
+    ? current.filter((id) => String(id) !== keyStr)
+    : [...current, bookId];
+  saveBookmarkedIds(next);
+  return { ok: true, requiresAuth: false, isBookmarked: !exists, ids: next };
 }
 
 function toIsoDateTimeString(value) {
@@ -203,6 +287,72 @@ function parseIsoTimestamp(value) {
   if (!iso) return 0;
   const parsed = Date.parse(iso);
   return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+const LOAN_CATEGORY_BY_SHELF = {
+  A1: 'Công nghệ thông tin',
+  A2: 'Kỹ thuật điện, Điện tử & Tự động hóa',
+  A3: 'Kỹ thuật cơ khí & Ô tô - Tàu thủy',
+  B1: 'Logistics & Quản lý chuỗi cung ứng',
+  B2: 'Kinh tế vận tải & Khai thác vận tải',
+  B3: 'Hàng hải & Khoa học hàng hải',
+  C1: 'Công trình giao thông & Xây dựng',
+  C2: 'Kinh tế xây dựng & Quản lý dự án',
+  C3: 'Kỹ thuật & Quản lý môi trường',
+  D1: 'Khoa học cơ bản & Tài liệu khác',
+  D2: 'Ngoại ngữ & Kỹ năng xã hội',
+  D3: 'Lý luận chính trị & Pháp luật',
+};
+
+const LOAN_CATEGORY_BY_PREFIX = [
+  ['KTXD', 'Kinh tế xây dựng & Quản lý dự án'],
+  ['KTVT', 'Kinh tế vận tải & Khai thác vận tải'],
+  ['KHCB', 'Khoa học cơ bản & Tài liệu khác'],
+  ['LLCT', 'Lý luận chính trị & Pháp luật'],
+  ['COKHI', 'Kỹ thuật cơ khí & Ô tô - Tàu thủy'],
+  ['CNTT', 'Công nghệ thông tin'],
+  ['DDT', 'Kỹ thuật điện, Điện tử & Tự động hóa'],
+  ['LOG', 'Logistics & Quản lý chuỗi cung ứng'],
+  ['CK', 'Kỹ thuật cơ khí & Ô tô - Tàu thủy'],
+  ['KT', 'Kinh tế vận tải & Khai thác vận tải'],
+  ['HH', 'Hàng hải & Khoa học hàng hải'],
+  ['CT', 'Công trình giao thông & Xây dựng'],
+  ['XD', 'Công trình giao thông & Xây dựng'],
+  ['MT', 'Kỹ thuật & Quản lý môi trường'],
+  ['NN', 'Ngoại ngữ & Kỹ năng xã hội'],
+  ['PL', 'Lý luận chính trị & Pháp luật'],
+];
+
+/**
+ * Suy luận tên chuyên ngành chuẩn UTH khi API thiếu category hoặc trả mặc định "GIÁO TRÌNH UTH"
+ */
+export function resolveLoanCategory(rawCategory, shelfLocation, code) {
+  const cleaned = rawCategory ? String(rawCategory).trim() : '';
+  if (cleaned && cleaned.toUpperCase() !== 'GIÁO TRÌNH UTH') {
+    return cleaned;
+  }
+
+  const shelfKey = shelfLocation ? String(shelfLocation).trim().toUpperCase() : '';
+  if (shelfKey && LOAN_CATEGORY_BY_SHELF[shelfKey]) {
+    return LOAN_CATEGORY_BY_SHELF[shelfKey];
+  }
+
+  const upperCode = code ? String(code).trim().toUpperCase() : '';
+  if (upperCode) {
+    const segments = upperCode.split('-').filter(Boolean);
+    for (const seg of segments) {
+      for (const [prefix, label] of LOAN_CATEGORY_BY_PREFIX) {
+        if (seg === prefix) return label;
+      }
+    }
+    for (const [prefix, label] of LOAN_CATEGORY_BY_PREFIX) {
+      if (upperCode.includes(`-${prefix}-`) || upperCode.startsWith(`${prefix}-`)) {
+        return label;
+      }
+    }
+  }
+
+  return 'Tài liệu chuyên ngành UTH';
 }
 
 /**
@@ -257,7 +407,7 @@ export function mapLoanFromApi(raw) {
       : daysLeft < 0
       ? Math.abs(daysLeft)
       : 0;
-  const totalDurationDays = 45 + renewCount * 7;
+  const totalDurationDays = 45 + renewCount * 45;
   const elapsedDays = Math.max(0, totalDurationDays - Math.max(0, daysLeft));
   const stripCopySuffix = (val) =>
     val ? String(val).trim().replace(/-BC\d+$/i, '') : '';
@@ -285,6 +435,9 @@ export function mapLoanFromApi(raw) {
       ? Number(raw.fineAmount) || 0
       : overdueDays * 5000;
 
+  const normalizedShelf = normalizeShelfCode(raw.shelfLocation);
+  const resolvedCategory = resolveLoanCategory(raw.category, normalizedShelf, code);
+
   return {
     id,
     borrowDetailId: id,
@@ -294,7 +447,7 @@ export function mapLoanFromApi(raw) {
     title: raw.title || 'Tài liệu thư viện UTH',
     code,
     author: raw.author || 'Giảng viên UTH',
-    category: raw.category || 'GIÁO TRÌNH UTH',
+    category: resolvedCategory,
     publisher: raw.publisher || 'NXB Giao thông Vận tải',
     publishYear: raw.publishYear || 2024,
     borrowDate: formatIsoDateVi(borrowIso),
@@ -319,16 +472,16 @@ export function mapLoanFromApi(raw) {
     blockedByOverdue: Boolean(raw.blockedByOverdue),
     campusCode,
     campus: campusInfo.fullName,
-    shelfLocation: normalizeShelfCode(raw.shelfLocation),
+    shelfLocation: normalizedShelf,
     callNumber: raw.callNumber || code,
     coverBg: raw.coverBg || COVER_PALETTE[Number(id || 0) % COVER_PALETTE.length],
     copyCode: raw.copyCode || null,
     copyBarcode: raw.copyCode || raw.copyBarcode || `UTH-BC-${id}`,
     librarian: raw.librarian || 'Thủ thư trực quầy UTH',
     canRenew:
-      status === 'RETURNED' || status === 'LOST' || raw.blockedByOverdue
+      status === 'RETURNED' || status === 'LOST' || raw.blockedByOverdue || renewCount >= 1
         ? false
-        : (raw.canRenew ?? ((status !== 'OVERDUE' || overdueGraceActive) && renewCount < 2)),
+        : (raw.canRenew ?? (status !== 'OVERDUE' || overdueGraceActive)),
   };
 }
 
