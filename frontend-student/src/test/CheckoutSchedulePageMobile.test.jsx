@@ -100,7 +100,7 @@ describe('CheckoutSchedulePageMobile Component (TV2 Mobile Web)', () => {
     );
 
     expect(screen.getByText(/Đặt lịch hẹn trả sách/i)).toBeInTheDocument();
-    expect(screen.getByText(/Tối đa 10\/12\/2099 \(BR06\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Tối đa 10\/12\/2099/i)).toBeInTheDocument();
     const dateInput = screen.getByLabelText(/Ngày hẹn/i);
     expect(dateInput).toHaveAttribute('max', '2099-12-10');
   });
@@ -131,7 +131,7 @@ describe('CheckoutSchedulePageMobile Component (TV2 Mobile Web)', () => {
       expect.objectContaining({
         code: 'DH-UTH-2026-777',
         status: 'NEW',
-        dueDate: '05/06/2026 (45 ngày - BR02)',
+        dueDate: '05/06/2026 (45 ngày)',
       })
     );
     expect(screen.getByLabelText('Mã QR DH-UTH-2026-777')).toBeInTheDocument();
@@ -218,7 +218,7 @@ describe('CheckoutSchedulePageMobile Component (TV2 Mobile Web)', () => {
     );
 
     // CS1 is enforced first so CS2's earlier 05/12/2099 does not clamp CS1
-    expect(screen.getByText(/Tối đa 20\/12\/2099 \(BR06\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Tối đa 20\/12\/2099/i)).toBeInTheDocument();
   });
 
   it('clamps return date max to today + 3 days when return mode includes overdue loans', () => {

@@ -213,7 +213,7 @@ export default function LoanHistoryTableViewPC({ onBorrowAgain }) {
             </h1>
             <p className="text-sm text-teal-100/90 leading-relaxed font-medium">
               Theo dõi chi tiết các đợt mượn tài liệu, kiểm tra đối soát phí
-              phạt quá hạn theo quy định BR04 (5.000đ/ngày) và lưu trữ biên nhận
+              phạt quá hạn  (5.000đ/ngày) và lưu trữ biên nhận
               điện tử tại quầy tiếp nhận UTH.
             </p>
           </div>
@@ -256,8 +256,8 @@ export default function LoanHistoryTableViewPC({ onBorrowAgain }) {
               >
                 <ShieldCheck className="w-3 h-3" />{" "}
                 {unpaidFineTotal > 0
-                  ? "Cần nộp phạt (BR01)"
-                  : "Đủ điều kiện BR01"}
+                  ? "Cần nộp phạt"
+                  : "Đủ điều kiện mượn"}
               </span>
             </div>
           </div>
@@ -835,7 +835,7 @@ export default function LoanHistoryTableViewPC({ onBorrowAgain }) {
                     </span>
                   </div>
                   <div className="flex justify-between text-slate-600">
-                    <span>Hạn trả quy định (BR02):</span>
+                    <span>Hạn trả quy định:</span>
                     <span className="font-mono font-bold text-slate-800">
                       {selectedReceipt.dueDate}
                     </span>
@@ -853,7 +853,7 @@ export default function LoanHistoryTableViewPC({ onBorrowAgain }) {
                     </span>
                   </div>
                   <div className="flex justify-between text-slate-900 pt-2 border-t border-slate-200 text-sm font-bold">
-                    <span>Tiền phạt đối soát (BR04):</span>
+                    <span>Tiền phạt đối soát:</span>
                     <span
                       className={
                         selectedReceipt.fineAmount > 0

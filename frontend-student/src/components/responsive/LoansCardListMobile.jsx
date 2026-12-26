@@ -436,7 +436,7 @@ export default function LoansCardListMobile({
       code,
       campusCode,
       campus: getCampusInfo(campusCode).fullName,
-      pickupDate: formatDateDisplay(order?.pickupDate, 'Trong vòng 48h (BR05)'),
+      pickupDate: formatDateDisplay(order?.pickupDate, 'Trong vòng 48h'),
       status: order?.status || 'NEW',
       qrCodeBase64: order?.qrCodeBase64 || null,
       books,
@@ -1035,7 +1035,7 @@ export default function LoansCardListMobile({
           campus: getCampusInfo(campusCode).fullName,
           pickupDate: formatDateDisplay(
             rawOrder?.pickupDate || pendingMatch?.pickupDate,
-            loan.borrowDate || 'Trong vòng 48h (BR05)'
+            loan.borrowDate || 'Trong vòng 48h'
           ),
           qrCodeBase64: rawOrder?.qrCodeBase64 || pendingMatch?.qrCodeBase64 || loan.qrCodeBase64 || null,
           books: Array.isArray(rawOrder?.borrowDetails)
@@ -1374,7 +1374,7 @@ export default function LoansCardListMobile({
     const targetReturnCampusFull = getCampusInfo(targetReturnCampusCode).fullName;
 
     if (maxReturnDateInfo.iso && maxReturnDateInfo.iso >= todayIso && appointmentDate > maxReturnDateInfo.iso) {
-      notify(`Ngày hẹn trả không được vượt quá hạn trả (${maxReturnDateInfo.vi}) theo quy định BR06!`);
+      notify(`Ngày hẹn trả không được vượt quá hạn trả (${maxReturnDateInfo.vi}) theo quy định thư viện!`);
       return;
     }
     if (!appointmentTimeSlot) {
@@ -1494,7 +1494,7 @@ export default function LoansCardListMobile({
               Hồ sơ mượn &amp; Gia hạn trực tuyến
             </h2>
             <p className="text-[11px] text-teal-100/90 mt-0.5">
-              Tối đa 20 cuốn / 45 ngày (BR02)
+              Tối đa 20 cuốn / 45 ngày
             </p>
           </div>
           <div className="grid grid-cols-2 gap-2 w-full sm:w-auto shrink-0">
@@ -1633,7 +1633,7 @@ export default function LoansCardListMobile({
               <span>Đơn chờ nhận &amp; Phiếu hẹn trả ({pendingOrders.length + returnTickets.length})</span>
             </span>
             <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
-              Giữ quầy 48h (BR05)
+              Giữ quầy 48h
             </span>
           </div>
 
@@ -2106,7 +2106,7 @@ export default function LoansCardListMobile({
                                 Ngày trả: {loan.actualReturnDate || 'Đã hoàn trả'}
                               </span>
                             ) : isPendingPickupItem ? (
-                              <span className="font-semibold text-sky-700">Giữ quầy 48h (BR05)</span>
+                              <span className="font-semibold text-sky-700">Giữ quầy 48h</span>
                             ) : (
                               <span>Gia hạn: {loan.renewCount}/{MAX_RENEWALS_ALLOWED} lần</span>
                             )}
@@ -2346,14 +2346,14 @@ export default function LoansCardListMobile({
 
               {detailOrderBorrowed && !detailReturned && !detailLost && !detailIsOverdue && !detailInGrace && (
                 <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-emerald-800">
-                  <strong>Nghĩa vụ tài chính &amp; Phạt quá hạn (BR04):</strong> 0 VNĐ (Không nợ). Vui lòng hoàn trả hoặc gia hạn trước ngày{' '}
+                  <strong>Nghĩa vụ tài chính &amp; Phạt quá hạn:</strong> 0 VNĐ (Không nợ). Vui lòng hoàn trả hoặc gia hạn trước ngày{' '}
                   <strong>{selectedDetailLoan.dueDate}</strong>.
                 </div>
               )}
 
               {detailIsOverdue && (
                 <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800">
-                  <strong>Phí trễ hạn tạm tính (BR04):</strong>{' '}
+                  <strong>Phí trễ hạn tạm tính:</strong>{' '}
                   {(selectedDetailLoan.fineAmount || 0).toLocaleString('vi-VN')} VNĐ (
                   {selectedDetailLoan.overdueDays || Math.abs(selectedDetailLoan.daysLeft)} ngày × 5.000đ/ngày).
                   Hãy quét mã QR để đóng phạt và mở khóa 24 giờ gia hạn hoặc hẹn trả sách.
@@ -2583,7 +2583,7 @@ export default function LoansCardListMobile({
                   </div>
                   {maxReturnDateInfo.vi && (
                     <span className="block text-[10px] text-amber-700 font-medium mt-1">
-                      BR06: Tối đa đến {maxReturnDateInfo.vi}
+                      Tối đa đến {maxReturnDateInfo.vi}
                     </span>
                   )}
                 </div>

@@ -237,7 +237,7 @@ export default function LoanHistoryPage({
       `BIÊN LAI THƯ VIỆN UTH (${receipt.receiptCode || receipt.orderCode})`,
       `Giáo trình: ${receipt.title} (${receipt.code})`,
       `Ngày trả: ${returnDateDisplay} · Cơ sở: ${receipt.campus}`,
-      `Phí phạt BR04: ${(receipt.fineAmount || 0).toLocaleString('vi-VN')} VNĐ`,
+      `Phí phạt: ${(receipt.fineAmount || 0).toLocaleString('vi-VN')} VNĐ`,
     ].join('\n');
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
@@ -283,7 +283,7 @@ export default function LoanHistoryPage({
               Lịch Sử Mượn Trả &amp; Biên Lai Phạt
             </h1>
             <p className="text-xs sm:text-sm text-teal-100/90 leading-relaxed font-normal">
-              Tra cứu toàn bộ lịch sử các lượt mượn đã hoàn tất, phiếu hủy đơn và minh bạch công thức phạt 5.000đ/ngày/cuốn theo quy định BR04.
+              Tra cứu toàn bộ lịch sử các lượt mượn đã hoàn tất, phiếu hủy đơn và minh bạch công thức phạt 5.000đ/ngày/cuốn theo quy định thư viện.
             </p>
           </div>
         </div>
@@ -326,7 +326,7 @@ export default function LoanHistoryPage({
               unpaidFineTotal > 0 ? 'text-rose-600' : 'text-emerald-700'
             }`}
           >
-            {unpaidFineTotal > 0 ? 'Cần nộp phạt (BR01)' : 'Đủ điều kiện BR01'}
+            {unpaidFineTotal > 0 ? 'Cần nộp phạt' : 'Đủ điều kiện mượn'}
           </span>
         </div>
       </div>
@@ -344,7 +344,7 @@ export default function LoanHistoryPage({
                 Đang còn khoản phạt chưa thanh toán: {unpaidFineTotal.toLocaleString('vi-VN')} VNĐ
               </div>
               <p className="text-[11px] text-rose-800 leading-relaxed">
-                Quyền đặt mượn mới đang tạm khóa (BR01). Biên lai phạt đã chốt vui lòng thanh toán trực tiếp tại quầy Thủ thư; nếu còn sách quá hạn đang giữ, bạn có thể mở mục Phiếu mượn để quét VietQR đóng phạt trực tuyến.
+                Quyền đặt mượn mới đang tạm khóa. Biên lai phạt đã chốt vui lòng thanh toán trực tiếp tại quầy Thủ thư; nếu còn sách quá hạn đang giữ, bạn có thể mở mục Phiếu mượn để quét VietQR đóng phạt trực tuyến.
               </p>
             </div>
           </div>
@@ -670,7 +670,7 @@ export default function LoanHistoryPage({
                 }`}
               >
                 <div className="flex items-center justify-between font-bold">
-                  <span>Đối soát phí phạt (BR04):</span>
+                  <span>Đối soát phí phạt:</span>
                   <span className="font-mono">
                     {(Number(selectedReceipt.fineAmount) || 0).toLocaleString('vi-VN')} VNĐ
                   </span>

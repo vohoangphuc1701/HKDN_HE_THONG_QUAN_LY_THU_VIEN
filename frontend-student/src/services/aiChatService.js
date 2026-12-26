@@ -266,10 +266,10 @@ function classifyQuery(userMessage = "") {
 
 function buildOfflinePersonalAnswer(personalContext, flags) {
   if (!personalContext) {
-    return `🔐 Để mình kiểm tra sách đang mượn, đơn đặt Pick & Go, phiếu hẹn trả hoặc tiền phạt trên tài khoản của bạn, vui lòng **đăng nhập tài khoản sinh viên UTH** tại trang **Đăng nhập** (\`/login\`) trước nhé!`;
+    return `🔐 Bạn cần **đăng nhập** (\`/login\`) để mình kiểm tra sách mượn, đơn đặt hoặc tiền phạt của bạn nhé.`;
   }
   if (personalContext.dataUnavailable) {
-    return "⚠️ Hiện chưa thể tải dữ liệu tài khoản của bạn. Mình không thể xác nhận sách đang mượn, đơn chờ hay khoản phạt; vui lòng thử lại sau.";
+    return "⚠️ Hiện chưa thể tải dữ liệu tài khoản. Bạn thử lại sau nhé.";
   }
 
   const {
@@ -293,57 +293,57 @@ function buildOfflinePersonalAnswer(personalContext, flags) {
       0,
     );
     return unpaidFines.length
-      ? `⚠️ Tài khoản của bạn đang có **${unpaidFines.length} khoản phạt chưa thanh toán**, tổng **${total.toLocaleString("vi-VN")} đ**.\n\nBạn cần thanh toán nợ phạt tại quầy (tiền mặt hoặc VietQR) để mở khóa quyền mượn sách mới (BR01). Chi tiết xem tại mục **Lịch sử mượn trả** (\`/history\`).`
-      : `✅ Tài khoản của bạn hiện **không có khoản phạt chưa thanh toán**.\n\nBạn còn hạn mức mượn **${eligibility?.remainingQuota ?? Math.max(0, 20 - loans.length)}/20 cuốn** (BR01).`;
+      ? `⚠️ Bạn đang có **${unpaidFines.length} khoản phạt chưa đóng** (${total.toLocaleString("vi-VN")} đ). Xem tại **Lịch sử mượn trả** (\`/history\`).`
+      : `✅ Bạn **không có nợ phạt**. Còn mượn thêm được **${eligibility?.remainingQuota ?? Math.max(0, 20 - loans.length)}/20 cuốn**.`;
   }
 
   if (flags.isOrderQuery) {
     if (pendingOrders.length === 0) {
-      return `⚡ Hiện tài khoản của bạn không có đơn đặt mượn Pick & Go nào đang chờ nhận.\n\nBạn có thể thêm giáo trình vào **Giỏ mượn** và hẹn lịch tại \`/checkout\` (hạn mức tối đa **20 cuốn**).`;
+      return `⚡ Bạn chưa có đơn đặt mượn nào đang chờ. Vào \`/checkout\` để hẹn lịch lấy sách nhé.`;
     }
     const orderLines = pendingOrders
       .slice(0, 6)
       .map(
         (o) =>
-          `- **${o.orderCode || `OD-${o.id}`}** — Trạng thái: \`${o.status}\` — Ngày hẹn: ${formatDateVi(o.pickupDate)}`,
+          `- **${o.orderCode || `OD-${o.id}`}** · \`${o.status}\` · Hẹn: ${formatDateVi(o.pickupDate)}`,
       );
-    return `⚡ **Đơn đặt mượn Pick & Go đang chờ của bạn:**\n${orderLines.join("\n")}\n\n⏰ Lưu ý (BR05): Đơn sẵn sàng được giữ tại quầy tối đa **48 giờ**.`;
+    return `⚡ **Đơn chờ nhận của bạn:**\n${orderLines.join("\n")}\n\nGiữ tại quầy tối đa **48 giờ**.`;
   }
 
   if (flags.isReturnTicketQuery) {
     if (pendingReturns.length === 0) {
-      return `📦 Hiện bạn không có phiếu hẹn trả sách nào đang chờ đối soát.\n\nĐể tạo phiếu trả (\`RT-...\`), hãy vào mục **Sách đang mượn** (\`/loans\`), chọn sách và đặt ngày hẹn trả (BR06).`;
+      return `📦 Bạn chưa có phiếu hẹn trả nào. Vào **Sách đang mượn** (\`/loans\`) để tạo nhé.`;
     }
     const ticketLines = pendingReturns
       .slice(0, 6)
       .map(
         (t) =>
-          `- **${t.ticketCode || `RT-${t.id}`}** — Ngày hẹn trả: ${formatDateVi(t.scheduledReturnDate)} — Trạng thái: \`${t.status}\``,
+          `- **${t.ticketCode || `RT-${t.id}`}** · Hẹn trả: ${formatDateVi(t.scheduledReturnDate)} · \`${t.status}\``,
       );
-    return `📦 **Phiếu hẹn trả sách đang chờ của bạn:**\n${ticketLines.join("\n")}\n\nHãy mang sách và mã QR đến quầy để thủ thư đối soát hoàn tất trả.`;
+    return `📦 **Phiếu hẹn trả của bạn:**\n${ticketLines.join("\n")}\n\nMang sách và mã QR đến quầy để trả.`;
   }
 
   if (loans.length === 0) {
     const unpaidNotice =
       unpaidFines.length > 0
-        ? `\n\n⚠️ Lưu ý: Bạn đang có **${unpaidFines.length} khoản phạt chưa thanh toán**, vui lòng hoàn tất tại \`/history\` trước khi đặt mượn mới.`
+        ? `\n\n⚠️ Bạn còn **${unpaidFines.length} khoản phạt chưa đóng** (\`/history\`).`
         : "";
-    return `📚 Hiện tài khoản của bạn không có sách nào đang mượn.\n\nBạn còn hạn mức mượn tối đa **20 cuốn** trong **45 ngày** (BR01–BR02).${unpaidNotice}`;
+    return `📚 Bạn đang không có sách nào đang mượn. Có thể mượn tối đa **20 cuốn / 45 ngày**.${unpaidNotice}`;
   }
 
   const loanLines = loans.slice(0, 8).map((loan) => {
     const title = loan.title || loan.bookTitle || "Tài liệu UTH";
     const dueDate = formatDateVi(loan.dueDate || loan.dueTimestamp);
     const renewCount = loan.renewalCount ?? loan.renewCount ?? 0;
-    return `- **${title}** — hạn: ${dueDate} — đã gia hạn ${renewCount}/2 lần`;
+    return `- **${title}** · Hạn: ${dueDate} · Gia hạn ${renewCount}/1`;
   });
 
   const unpaidWarning =
     unpaidFines.length > 0
-      ? `\n\n⚠️ Bạn đang có **${unpaidFines.length} khoản phạt chưa thanh toán** (\`UNPAID\`), hãy kiểm tra tại mục **Lịch sử mượn trả** (\`/history\`).`
+      ? `\n\n⚠️ Bạn còn **${unpaidFines.length} khoản phạt chưa đóng** (\`/history\`).`
       : "";
 
-  return `📚 Bạn đang mượn **${loans.length}/20 cuốn**:\n${loanLines.join("\n")}\n\n🔄 Mỗi cuốn chưa quá hạn có thể gia hạn tối đa **2 lần**, mỗi lần **+7 ngày** tại mục **Sách đang mượn** (\`/loans\`).${unpaidWarning}`;
+  return `📚 Bạn đang mượn **${loans.length}/20 cuốn**:\n${loanLines.join("\n")}\n\nGia hạn tối đa **1 lần (+45 ngày)** tại **Sách đang mượn** (\`/loans\`).${unpaidWarning}`;
 }
 
 function buildOfflineBookSearchAnswer(
@@ -395,7 +395,7 @@ function buildOfflineBookSearchAnswer(
       ? `📚 **Tài liệu phù hợp ngành ${intent.category}:**`
       : `📚 **Kết quả tra cứu trong kho sách UTH:**`;
 
-  return `${heading}\n${lines.join("\n")}\n\n💡 Bấm vào thẻ sách gợi ý bên dưới để xem chi tiết hoặc nhấn **Ctrl + K** để tìm thêm trong **Kho sách & Giáo trình** (\`/books\`).`;
+  return `${heading}\n${lines.join("\n")}\n\nBấm vào thẻ sách bên dưới để xem chi tiết (\`/books\`).`;
 }
 
 /**
@@ -416,7 +416,7 @@ export async function sendMessageToAI(conversationHistory = [], userMessage) {
     const instantMatch = matchInstantAnswer(userMessage);
     if (instantMatch?.ambiguous) {
       return {
-        text: "Mình thấy câu hỏi có thể thuộc nhiều chủ đề. Bạn muốn hỏi về quy định mượn, tiền phạt, gia hạn, Pick & Go hay phiếu hẹn trả?",
+        text: "Bạn muốn hỏi về quy định mượn, gia hạn, tiền phạt, Pick & Go hay hẹn trả sách?",
         matchedBooks: [],
         isFallback: false,
         source: 'instant',
@@ -436,7 +436,7 @@ export async function sendMessageToAI(conversationHistory = [], userMessage) {
 
   if (flags.isOutOfScope) {
     return {
-      text: `Dạ, mình là **Thủ thư số UTH** nên chỉ hỗ trợ tra cứu sách, quy định thư viện và thông tin tài khoản sinh viên liên quan đến thư viện ạ. Bạn cần tìm giáo trình, kiểm tra đơn mượn hoặc xem quy định BR01–BR08 không?`,
+      text: `Mình chỉ hỗ trợ về sách và dịch vụ Thư viện UTH thôi ạ. Bạn cần tìm sách, xem quy định hay kiểm tra đơn mượn không?`,
       matchedBooks: [],
       isFallback: false,
       source: 'guardrail',
@@ -493,10 +493,9 @@ export async function sendMessageToAI(conversationHistory = [], userMessage) {
     }
 
     if (!fallbackAnswer) {
-      fallbackAnswer = `Dạ chào bạn, hiện kết nối tới Gemini AI đang tạm thời gián đoạn. Tuy nhiên bạn vẫn có thể:
-- Nhấn tổ hợp phím **Ctrl + K** để tra cứu nhanh toàn bộ kho sách.
-- Vào mục **Kho sách & Giáo trình** (\`/books\`) để lọc theo **12 chuyên ngành**, **3 hình thức tài liệu** và **3 cơ sở (CS1/CS2/CS3)**.
-- Xem quy định: Mượn tối đa **20 cuốn** trong **45 ngày** (BR01–BR02), gia hạn **2 lần (+7 ngày/lần)** (BR03), phạt trễ **5.000đ/ngày/cuốn** (BR04).`;
+      fallbackAnswer = `AI đang tạm gián đoạn. Bạn có thể:
+- Vào **Kho sách** (\`/books\`) để tìm sách theo tên, tác giả hoặc chuyên ngành.
+- Quy định nhanh: mượn **20 cuốn / 45 ngày**, gia hạn **1 lần (+45 ngày)**, phạt trễ **5.000đ/ngày**.`;
     }
 
     const matchedBooks = extractRelatedBooks(

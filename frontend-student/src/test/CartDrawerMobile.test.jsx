@@ -121,7 +121,7 @@ describe('CartDrawerMobile Component (TV2 Mobile Bottom Sheet)', () => {
         expect.objectContaining({
           orderCode: 'DH-UTH-2026-888',
           status: 'NEW',
-          dueDate: '05/06/2026 (45 ngày - BR02)',
+          dueDate: '05/06/2026 (45 ngày)',
         })
       );
       expect(onClose).toHaveBeenCalled();

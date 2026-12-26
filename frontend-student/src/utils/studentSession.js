@@ -185,6 +185,76 @@ export function saveCartItems(items) {
   }
 }
 
+export const BOOKMARKS_KEY_PREFIX = 'uth_bookmarks_';
+
+/**
+ * Khóa lưu sách quan tâm theo từng tài khoản đăng nhập (null nếu chưa đăng nhập)
+ */
+export function getBookmarksStorageKey() {
+  const user = getAuthenticatedStudent();
+  if (!user) return null;
+  const userKey = user.id ?? user.studentId ?? user.username;
+  if (!userKey) return null;
+  return `${BOOKMARKS_KEY_PREFIX}${userKey}`;
+}
+
+/**
+ * Đọc danh sách ID sách quan tâm của sinh viên hiện tại (trả về [] khi chưa đăng nhập)
+ */
+export function loadBookmarkedIds() {
+  try {
+    const key = getBookmarksStorageKey();
+    if (!key) return [];
+    const raw = localStorage.getItem(key);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Lưu danh sách ID sách quan tâm theo tài khoản đăng nhập và phát sự kiện đồng bộ
+ */
+export function saveBookmarkedIds(ids) {
+  const key = getBookmarksStorageKey();
+  if (!key) return false;
+  try {
+    const unique = Array.from(
+      new Set(
+        (Array.isArray(ids) ? ids : []).filter(
+          (id) => id !== null && id !== undefined && id !== ''
+        )
+      )
+    );
+    localStorage.setItem(key, JSON.stringify(unique));
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('uth-bookmarks-changed'));
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Thêm/bỏ 1 sách khỏi danh sách quan tâm (bắt buộc đã đăng nhập)
+ */
+export function toggleBookmarkedId(bookId) {
+  if (!hasValidAuthToken()) {
+    return { ok: false, requiresAuth: true, isBookmarked: false, ids: [] };
+  }
+  const current = loadBookmarkedIds();
+  const keyStr = String(bookId);
+  const exists = current.some((id) => String(id) === keyStr);
+  const next = exists
+    ? current.filter((id) => String(id) !== keyStr)
+    : [...current, bookId];
+  saveBookmarkedIds(next);
+  return { ok: true, requiresAuth: false, isBookmarked: !exists, ids: next };
+}
+
 function toIsoDateTimeString(value) {
   if (!value) return null;
   if (Array.isArray(value)) {
@@ -337,7 +407,7 @@ export function mapLoanFromApi(raw) {
       : daysLeft < 0
       ? Math.abs(daysLeft)
       : 0;
-  const totalDurationDays = 45 + renewCount * 7;
+  const totalDurationDays = 45 + renewCount * 45;
   const elapsedDays = Math.max(0, totalDurationDays - Math.max(0, daysLeft));
   const stripCopySuffix = (val) =>
     val ? String(val).trim().replace(/-BC\d+$/i, '') : '';
@@ -409,9 +479,9 @@ export function mapLoanFromApi(raw) {
     copyBarcode: raw.copyCode || raw.copyBarcode || `UTH-BC-${id}`,
     librarian: raw.librarian || 'Thủ thư trực quầy UTH',
     canRenew:
-      status === 'RETURNED' || status === 'LOST' || raw.blockedByOverdue
+      status === 'RETURNED' || status === 'LOST' || raw.blockedByOverdue || renewCount >= 1
         ? false
-        : (raw.canRenew ?? ((status !== 'OVERDUE' || overdueGraceActive) && renewCount < 2)),
+        : (raw.canRenew ?? (status !== 'OVERDUE' || overdueGraceActive)),
   };
 }
 
