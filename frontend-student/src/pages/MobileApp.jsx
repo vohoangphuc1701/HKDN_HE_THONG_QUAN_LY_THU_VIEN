@@ -1,11 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   AlertCircle,
+  ArrowRight,
   ArrowUp,
   Award,
   BookOpen,
   Bookmark,
+  Bot,
   Plus,
   X,
   ShoppingBag,
@@ -14,6 +17,8 @@ import {
   Headphones,
   QrCode,
   RefreshCw,
+  RotateCcw,
+  Send,
   ChevronRight,
   HelpCircle,
   Bell,
@@ -23,6 +28,8 @@ import {
   Copy,
   Loader2,
   Share2,
+  ThumbsDown,
+  ThumbsUp,
   WifiOff,
 } from "lucide-react";
 import BookDetailPageMobile from "./BookDetailPageMobile";
@@ -33,7 +40,6 @@ import LoanHistoryPage from "./LoanHistoryPage";
 import CartDrawerMobile from "../components/responsive/CartDrawerMobile";
 import BottomNavMobile from "../components/layout/BottomNavMobile";
 import ReturnQrModal from "../components/common/ReturnQrModal";
-import ChatBotWidget from "../components/common/ChatBotWidget";
 import CheckoutSchedulePage from "./CheckoutSchedulePage";
 import UserProfilePage from "./UserProfilePage";
 import authApi from "../services/authApi";
@@ -44,6 +50,11 @@ import {
   MAX_BOOKS_PER_STUDENT,
 } from "../services/borrowApi";
 import paymentApi from "../services/paymentApi";
+import {
+  sendMessageToAI,
+  submitChatFeedback,
+} from "../services/aiChatService";
+import { QUICK_SUGGESTIONS, BOT_NAME } from "../data/chatbotKnowledge";
 import { normalizeCampusCode, getCampusInfo } from "../utils/campusStock";
 import {
   loadCartItems,
@@ -56,6 +67,513 @@ import {
   saveBookmarkedIds,
 } from "../utils/studentSession";
 import mockBooks from "../mockPCBooks.json";
+
+const MOBILE_AI_SOURCE_LABELS = {
+  ai: "Trợ lý AI",
+  instant: "Hướng dẫn nhanh",
+  personal: "Tài khoản của bạn",
+  fallback: "Trả lời ngoại tuyến",
+  guardrail: "Phạm vi hỗ trợ",
+};
+
+function createMobileAiRequestId() {
+  return (
+    globalThis.crypto?.randomUUID?.() ||
+    `local-${Date.now()}-${Math.random().toString(36).slice(2)}`
+  );
+}
+
+function createMobileAiWelcomeMessage() {
+  return {
+    id: "welcome",
+    role: "model",
+    text: `Chào bạn! 👋 Mình là **${BOT_NAME}**.\n\nHỏi mình nhanh về tìm sách, giờ mở cửa, mượn trả, gia hạn hoặc tiền phạt nhé.`,
+    timestamp: new Date(),
+  };
+}
+
+function formatMobileAiBookShelf(book) {
+  const shelf = book?.shelfLocation || book?.location || "A1";
+  return String(shelf).toLowerCase().includes("kệ") ? shelf : `Kệ ${shelf}`;
+}
+
+function getMobileAiNavShortcuts(text = "") {
+  const shortcuts = [];
+  if (text.includes("/books")) {
+    shortcuts.push({ tab: "catalog", label: "Kho sách & Giáo trình" });
+  }
+  if (text.includes("/loans")) {
+    shortcuts.push({ tab: "loans", label: "Sách đang mượn" });
+  }
+  if (text.includes("/history")) {
+    shortcuts.push({ tab: "history", label: "Lịch sử mượn trả" });
+  }
+  if (text.includes("/checkout")) {
+    shortcuts.push({ tab: "checkout", label: "Đặt lịch Pick & Go" });
+  }
+  return shortcuts.slice(0, 2);
+}
+
+function MobileAiFullscreenView({
+  isOpen,
+  onClose,
+  messages,
+  setMessages,
+  onNavigateToBook,
+  onNavigateToTab,
+}) {
+  const [inputMessage, setInputMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const messagesContainerRef = useRef(null);
+  const inputRef = useRef(null);
+  const chatGenerationRef = useRef(0);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const prevOverflow =
+      typeof document !== "undefined" ? document.body.style.overflow : "";
+    if (typeof document !== "undefined") {
+      document.body.style.overflow = "hidden";
+    }
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        onClose?.();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      if (typeof document !== "undefined") {
+        document.body.style.overflow = prevOverflow;
+      }
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const focusTimer = setTimeout(() => {
+      inputRef.current?.focus?.({ preventScroll: true });
+    }, 120);
+    return () => clearTimeout(focusTimer);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const container = messagesContainerRef.current;
+    if (container) {
+      container.scrollTop = container.scrollHeight;
+    }
+  }, [isOpen, messages.length, isLoading]);
+
+  const handleSendMessage = async (textToSend) => {
+    const text = (textToSend ?? inputMessage).trim();
+    if (!text || isLoading) return;
+
+    const requestGen = chatGenerationRef.current;
+    const userMsg = {
+      id: `user-${Date.now()}`,
+      role: "user",
+      text,
+      timestamp: new Date(),
+    };
+
+    setMessages((prev) => [...prev, userMsg]);
+    setInputMessage("");
+    setIsLoading(true);
+
+    try {
+      const conversationHistory = messages
+        .map((m) => ({
+          role: m.role,
+          text: m.text,
+          isPrivate: m.isPrivate,
+        }))
+        .filter((message) => !message.isPrivate);
+
+      const response = await sendMessageToAI(conversationHistory, text);
+      if (chatGenerationRef.current !== requestGen) return;
+      if (response?.isPrivate) {
+        setMessages((prev) =>
+          prev.map((message) =>
+            message.id === userMsg.id
+              ? { ...message, isPrivate: true }
+              : message,
+          ),
+        );
+      }
+
+      const aiMsg = {
+        id: `ai-${Date.now()}`,
+        requestId: response?.requestId || createMobileAiRequestId(),
+        role: "model",
+        text: response?.text || "",
+        matchedBooks: response?.matchedBooks,
+        isFallback: response?.isFallback,
+        isPrivate: response?.isPrivate,
+        source: response?.source,
+        generatedAt: response?.generatedAt,
+        timestamp: new Date(),
+      };
+      setMessages((prev) => [...prev, aiMsg]);
+    } catch {
+      if (chatGenerationRef.current !== requestGen) return;
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `error-${Date.now()}`,
+          requestId: createMobileAiRequestId(),
+          role: "model",
+          text: "Xin lỗi bạn, có sự cố tạm thời khi xử lý tin nhắn. Bạn thử lại giúp mình nhé! 🙏",
+          source: "fallback",
+          timestamp: new Date(),
+        },
+      ]);
+    } finally {
+      if (chatGenerationRef.current === requestGen) {
+        setIsLoading(false);
+      }
+    }
+  };
+
+  const handleResetChat = () => {
+    chatGenerationRef.current += 1;
+    setIsLoading(false);
+    setMessages([createMobileAiWelcomeMessage()]);
+  };
+
+  const handleMessageFeedback = async (message, helpful) => {
+    if (
+      !message.requestId ||
+      ["sending", "sent"].includes(message.feedbackStatus)
+    ) {
+      return;
+    }
+    setMessages((current) =>
+      current.map((item) =>
+        item.id === message.id ? { ...item, feedbackStatus: "sending" } : item,
+      ),
+    );
+    try {
+      await submitChatFeedback({
+        requestId: message.requestId,
+        helpful,
+        source: message.source || "fallback",
+      });
+      setMessages((current) =>
+        current.map((item) =>
+          item.id === message.id
+            ? { ...item, feedbackStatus: "sent", helpful }
+            : item,
+        ),
+      );
+    } catch {
+      setMessages((current) =>
+        current.map((item) =>
+          item.id === message.id ? { ...item, feedbackStatus: "error" } : item,
+        ),
+      );
+    }
+  };
+
+  const renderFormattedText = (text) => {
+    if (!text) return null;
+    return text.split("\n").map((line, idx) => {
+      const trimmed = line.trim();
+      const isBullet = trimmed.startsWith("- ") || trimmed.startsWith("* ");
+      const displayLine = isBullet ? trimmed.slice(2) : line;
+      const parts = displayLine.split(/(\*\*.*?\*\*|`.*?`)/g);
+      return (
+        <span
+          key={idx}
+          className={`block leading-relaxed ${
+            isBullet
+              ? 'pl-3 relative before:content-["•"] before:absolute before:left-0 before:text-[#00666B] before:font-bold'
+              : ""
+          } ${trimmed === "" ? "h-2" : "min-h-[1.25rem]"}`}
+        >
+          {parts.map((part, pIdx) => {
+            if (part.startsWith("**") && part.endsWith("**")) {
+              return (
+                <strong key={pIdx} className="font-bold text-teal-950">
+                  {part.slice(2, -2)}
+                </strong>
+              );
+            }
+            if (part.startsWith("`") && part.endsWith("`")) {
+              return (
+                <code
+                  key={pIdx}
+                  className="bg-teal-100/70 text-[#00666B] px-1 py-0.5 rounded text-[11px] font-mono font-semibold"
+                >
+                  {part.slice(1, -1)}
+                </code>
+              );
+            }
+            return part;
+          })}
+        </span>
+      );
+    });
+  };
+
+  if (!isOpen) return null;
+
+  const overlayNode = (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Trợ lý ảo AI Thư viện UTH"
+      className="fixed inset-0 z-[90] h-[100dvh] bg-white flex flex-col font-sans print:hidden"
+    >
+      {/* Header toàn màn hình */}
+      <div className="bg-gradient-to-r from-[#00666B] via-[#007379] to-[#005155] px-4 py-3.5 pt-[max(0.875rem,env(safe-area-inset-top))] text-white flex items-center justify-between gap-2 shadow-md shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="relative shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center border border-white/20 shadow-inner">
+              <Bot className="w-6 h-6 text-white" />
+            </div>
+            <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#00666B]" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <h2 className="font-bold text-sm text-white truncate">
+                {BOT_NAME}
+              </h2>
+              <span className="px-1.5 py-0.5 bg-amber-400 text-slate-950 text-[9px] font-black rounded-md border border-white/30 uppercase shrink-0">
+                AI
+              </span>
+            </div>
+            <p className="text-[11px] text-teal-200/90 flex items-center gap-1 truncate">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <span className="truncate">
+                Sẵn sàng giải đáp &amp; tư vấn giáo trình
+              </span>
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={handleResetChat}
+            className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/90 hover:text-white transition-colors cursor-pointer"
+            title="Bắt đầu lại cuộc trò chuyện"
+            aria-label="Bắt đầu lại cuộc trò chuyện"
+          >
+            <RotateCcw className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors cursor-pointer"
+            title="Đóng Trợ lý AI"
+            aria-label="Đóng Trợ lý AI"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Vùng hiển thị tin nhắn */}
+      <div
+        ref={messagesContainerRef}
+        className="flex-1 overflow-y-auto p-4 space-y-4 bg-gradient-to-b from-teal-50/30 via-slate-50/50 to-white text-xs select-text"
+      >
+        {messages.map((msg) => {
+          const isUser = msg.role === "user";
+          return (
+            <div
+              key={msg.id}
+              className={`flex flex-col ${isUser ? "items-end" : "items-start"} space-y-1.5`}
+            >
+              <div
+                className={`max-w-[88%] rounded-2xl p-3.5 shadow-sm ${
+                  isUser
+                    ? "bg-[#00666B] text-white rounded-br-sm font-medium"
+                    : "bg-white border border-teal-100/80 text-slate-800 rounded-bl-sm"
+                }`}
+              >
+                {isUser ? msg.text : renderFormattedText(msg.text)}
+
+                {!isUser &&
+                  Array.isArray(msg.matchedBooks) &&
+                  msg.matchedBooks.length > 0 && (
+                    <div className="mt-3 pt-2.5 border-t border-teal-100 space-y-1.5">
+                      <p className="text-[10px] font-bold text-teal-800 uppercase tracking-wider flex items-center gap-1">
+                        <BookOpen className="w-3 h-3 text-[#00666B]" /> Sách gợi
+                        ý trong thư viện:
+                      </p>
+                      {msg.matchedBooks.map((book) => (
+                        <button
+                          key={book.id}
+                          type="button"
+                          onClick={() => {
+                            onClose?.();
+                            onNavigateToBook?.(book.id);
+                          }}
+                          className="w-full text-left bg-teal-50/70 hover:bg-teal-100/70 border border-teal-200/80 rounded-xl p-2 flex items-center justify-between transition-colors cursor-pointer group"
+                        >
+                          <div className="min-w-0 pr-2">
+                            <h4 className="font-bold text-slate-900 truncate text-[11px] group-hover:text-[#00666B]">
+                              {book.title}
+                            </h4>
+                            <p className="text-[10px] text-slate-500 truncate">
+                              {formatMobileAiBookShelf(book)} • Còn{" "}
+                              {book.availableQuantity ?? 0} cuốn
+                              {book.documentType
+                                ? ` • ${book.documentType}`
+                                : ""}
+                            </p>
+                          </div>
+                          <ArrowRight className="w-3.5 h-3.5 text-[#00666B] shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                {!isUser &&
+                  onNavigateToTab &&
+                  getMobileAiNavShortcuts(msg.text).length > 0 && (
+                    <div className="mt-2.5 pt-2 border-t border-slate-100 flex flex-wrap gap-1.5">
+                      {getMobileAiNavShortcuts(msg.text).map((shortcut) => (
+                        <button
+                          key={shortcut.tab}
+                          type="button"
+                          onClick={() => {
+                            onClose?.();
+                            onNavigateToTab(shortcut.tab);
+                          }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-[#00666B] text-[10px] font-bold border border-teal-200/80 transition-colors cursor-pointer"
+                        >
+                          <span>{shortcut.label}</span>
+                          <ArrowRight className="w-3 h-3" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                {!isUser && msg.id !== "welcome" && (
+                  <div className="mt-2.5 pt-2 border-t border-slate-100">
+                    <p className="text-[9px] text-slate-500">
+                      Nguồn:{" "}
+                      {MOBILE_AI_SOURCE_LABELS[msg.source] ||
+                        "Trợ lý thư viện"}
+                      {msg.source === "ai" && msg.generatedAt
+                        ? ` · ${new Date(msg.generatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+                        : ""}
+                    </p>
+                    {msg.feedbackStatus === "sent" ? (
+                      <p
+                        className="mt-1 text-[10px] text-emerald-700"
+                        role="status"
+                      >
+                        Cảm ơn bạn đã góp ý!
+                      </p>
+                    ) : (
+                      <div className="mt-1 flex items-center gap-2">
+                        <span className="text-[10px] text-slate-500">
+                          Hữu ích không?
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="Phản hồi hữu ích"
+                          title="Câu trả lời hữu ích"
+                          disabled={msg.feedbackStatus === "sending"}
+                          onClick={() => handleMessageFeedback(msg, true)}
+                          className="p-1 text-slate-500 hover:text-emerald-700 disabled:opacity-50 cursor-pointer"
+                        >
+                          <ThumbsUp className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Phản hồi chưa hữu ích"
+                          title="Câu trả lời chưa hữu ích"
+                          disabled={msg.feedbackStatus === "sending"}
+                          onClick={() => handleMessageFeedback(msg, false)}
+                          className="p-1 text-slate-500 hover:text-rose-700 disabled:opacity-50 cursor-pointer"
+                        >
+                          <ThumbsDown className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
+                    {msg.feedbackStatus === "error" && (
+                      <p className="text-[10px] text-rose-700" role="alert">
+                        Chưa gửi được phản hồi. Bạn có thể thử lại.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+              <span className="text-[9px] text-slate-400 px-1">
+                {new Date(msg.timestamp).toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </span>
+            </div>
+          );
+        })}
+
+        {isLoading && (
+          <div className="flex items-center gap-2 text-slate-500 bg-white border border-teal-100 rounded-2xl px-4 py-2.5 w-fit shadow-sm">
+            <Loader2 className="w-4 h-4 text-[#00666B] animate-spin" />
+            <span className="text-[11px] font-medium text-slate-600">
+              Đang trả lời...
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* Gợi ý nhanh */}
+      <div className="px-3 py-2 bg-slate-50/90 border-t border-slate-100 overflow-x-auto flex gap-1.5 no-scrollbar shrink-0">
+        {QUICK_SUGGESTIONS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => handleSendMessage(item.label.replace(/^.*? /, ""))}
+            disabled={isLoading}
+            className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-teal-50 border border-teal-200/80 text-[11px] font-semibold text-slate-700 hover:text-[#00666B] shrink-0 transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Ô nhập tin nhắn */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleSendMessage();
+        }}
+        className="p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-white border-t border-teal-100 flex items-center gap-2 select-text shrink-0"
+      >
+        <input
+          ref={inputRef}
+          type="text"
+          value={inputMessage}
+          onChange={(e) => setInputMessage(e.target.value)}
+          placeholder="Hỏi về sách, quy định, 3 cơ sở UTH..."
+          disabled={isLoading}
+          className="flex-1 bg-slate-100/80 focus:bg-white border border-transparent focus:border-[#00666B] rounded-xl px-3.5 py-2.5 text-xs text-slate-900 outline-none transition-all placeholder:text-slate-400"
+        />
+        <button
+          type="submit"
+          disabled={!inputMessage.trim() || isLoading}
+          className="w-10 h-10 rounded-xl bg-[#00666B] hover:bg-[#004f53] disabled:bg-slate-200 text-white disabled:text-slate-400 flex items-center justify-center transition-all shadow-sm cursor-pointer disabled:cursor-not-allowed shrink-0"
+          title="Gửi câu hỏi"
+          aria-label="Gửi câu hỏi"
+        >
+          <Send className="w-4 h-4" />
+        </button>
+      </form>
+    </div>
+  );
+
+  if (typeof document !== "undefined") {
+    return createPortal(overlayNode, document.body);
+  }
+  return overlayNode;
+}
 
 function formatIsoDateVi(dateStr) {
   if (!dateStr) return "";
@@ -150,6 +668,10 @@ export default function MobileApp({ onLogout } = {}) {
   const routeBookId = extractBookIdFromPath(location.pathname);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [isAiOpen, setIsAiOpen] = useState(false);
+  const [aiMessages, setAiMessages] = useState(() => [
+    createMobileAiWelcomeMessage(),
+  ]);
   const [isCatalogFilterOpen, setIsCatalogFilterOpen] = useState(false);
   const [isSubModalOpen, setIsSubModalOpen] = useState(false);
   const [isRulesModalOpen, setIsRulesModalOpen] = useState(false);
@@ -920,6 +1442,38 @@ export default function MobileApp({ onLogout } = {}) {
     </div>
   ) : null;
 
+  const aiOverlayNode = (
+    <MobileAiFullscreenView
+      isOpen={isAiOpen}
+      onClose={() => setIsAiOpen(false)}
+      messages={aiMessages}
+      setMessages={setAiMessages}
+      onNavigateToBook={(bookId) => {
+        const book = books.find((b) => String(b.id) === String(bookId));
+        if (book) {
+          handleOpenMobileDetail(book);
+        } else {
+          navigate(`/books/${bookId}`);
+        }
+      }}
+      onNavigateToTab={(tab) => {
+        if (tab === "checkout") {
+          if (cartItems.length > 0) {
+            setScheduleData({ mode: "pickup", items: cartItems });
+          } else {
+            setIsCartOpen(true);
+          }
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        setActiveTab(
+          tab === "catalog" ? "search" : tab === "home" ? "home" : tab,
+        );
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }}
+    />
+  );
+
   if (location.pathname === "/profile") {
     return (
       <div className="min-h-screen bg-[#f4f8f7] p-4 pb-24">
@@ -1012,11 +1566,15 @@ export default function MobileApp({ onLogout } = {}) {
           )}
           borrowedBookIds={borrowedBookIds}
           onOpenCart={() => setIsCartOpen(true)}
+          onOpenAi={() => {
+            setIsCartOpen(false);
+            setIsAiOpen(true);
+          }}
           allBooks={books}
           cartItems={cartItems}
           onSelectBook={handleOpenMobileDetail}
           cartCount={cartItems.length}
-          hideFloatingActions={isCartOpen || Boolean(mobileQrOrder)}
+          hideFloatingActions={isCartOpen || Boolean(mobileQrOrder) || isAiOpen}
           onShowToast={showMobileToast}
           activeLoansCount={activeLoansCount}
         />
@@ -1050,6 +1608,7 @@ export default function MobileApp({ onLogout } = {}) {
           onClose={() => setMobileQrOrder(null)}
           order={mobileQrOrder}
         />
+        {aiOverlayNode}
         {toastNode}
       </div>
     );
@@ -1075,20 +1634,32 @@ export default function MobileApp({ onLogout } = {}) {
           <div className="w-8 h-8 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-lg shadow-inner">
             <BookOpen className="w-4 h-4 text-white" />
           </div>
-          <div>
-            <h1 className="text-sm font-bold leading-tight flex items-center gap-1.5">
-              Thư viện{" "}
-              <span className="text-[10px] text-teal-200 px-1 py-0.5 bg-white/15 rounded">
-                UTH
-              </span>
-            </h1>
-            <p className="text-[10px] text-teal-100/80">
-              Cổng Sinh Viên (Mobile &amp; Tablet)
-            </p>
-          </div>
+          <h1 className="text-sm font-bold leading-tight flex items-center gap-1.5 whitespace-nowrap shrink-0">
+            Thư viện{" "}
+            <span className="text-[10px] text-teal-200 px-1 py-0.5 bg-white/15 rounded">
+              UTH
+            </span>
+          </h1>
         </button>
 
         <div className="flex items-center gap-1.5">
+          {/* Nút Trợ lý AI riêng biệt mở toàn màn hình */}
+          <button
+            type="button"
+            onClick={() => {
+              setIsAiOpen(true);
+              setIsDrawerOpen(false);
+              setIsNotifOpen(false);
+              setIsCartOpen(false);
+            }}
+            className="h-9 px-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs inline-flex items-center justify-center gap-1 shadow-sm active:scale-95 transition-all cursor-pointer shrink-0"
+            aria-label="Mở Trợ lý AI"
+            title="Trợ lý ảo AI Thư viện UTH"
+          >
+            <Bot className="w-4 h-4 shrink-0" />
+            <span>AI</span>
+          </button>
+
           {/* Nút Chuông Thông Báo (Đồng bộ NavbarPC TV3) */}
           <button
             type="button"
@@ -1796,19 +2367,8 @@ export default function MobileApp({ onLogout } = {}) {
             </button>
           </div>
 
-          {/* Cụm nút Đổi tài khoản / Đăng ký & Đăng xuất */}
-          <div className="pt-1 grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setIsDrawerOpen(false);
-                navigate("/register");
-              }}
-              className="py-3 px-3 rounded-xl border border-teal-200 bg-teal-50/70 hover:bg-teal-100 text-[#00666b] text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
-            >
-              <Plus className="w-4 h-4 text-[#00666b] shrink-0" />
-              <span>Đăng ký mới</span>
-            </button>
+          {/* Nút Đăng xuất / Đăng nhập */}
+          <div className="pt-1">
             <button
               type="button"
               onClick={() => {
@@ -1819,7 +2379,7 @@ export default function MobileApp({ onLogout } = {}) {
                 }
                 navigate("/login");
               }}
-              className="py-3 px-3 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
+              className="w-full py-3 px-3 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
             >
               <LogOut className="w-4 h-4 text-rose-600 shrink-0" />
               <span>{hasValidAuthToken() ? "Đăng xuất" : "Đăng nhập"}</span>
@@ -2069,7 +2629,8 @@ export default function MobileApp({ onLogout } = {}) {
         !isCartOpen &&
         !isCatalogFilterOpen &&
         !isSubModalOpen &&
-        !isRulesModalOpen && (
+        !isRulesModalOpen &&
+        !isAiOpen && (
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
@@ -2081,40 +2642,8 @@ export default function MobileApp({ onLogout } = {}) {
           </button>
         )}
 
-      {/* Trợ lý ảo Chatbot AI trên Mobile – Tự động ẩn khi đang mở Giỏ sách hoặc Bottom Sheet tránh che nút CTA */}
-      {!isCartOpen &&
-        !isDrawerOpen &&
-        !isNotifOpen &&
-        !mobileQrOrder &&
-        !isCatalogFilterOpen &&
-        !isSubModalOpen &&
-        !isRulesModalOpen && (
-          <ChatBotWidget
-            onNavigateToBook={(bookId) => {
-              const book = books.find((b) => String(b.id) === String(bookId));
-              if (book) {
-                handleOpenMobileDetail(book);
-              } else {
-                navigate(`/books/${bookId}`);
-              }
-            }}
-            onNavigateToTab={(tab) => {
-              if (tab === "checkout") {
-                if (cartItems.length > 0) {
-                  setScheduleData({ mode: "pickup", items: cartItems });
-                } else {
-                  setIsCartOpen(true);
-                }
-                window.scrollTo({ top: 0, behavior: "smooth" });
-                return;
-              }
-              setActiveTab(
-                tab === "catalog" ? "search" : tab === "home" ? "home" : tab,
-              );
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }}
-          />
-        )}
+      {/* Giao diện Trợ lý ảo AI toàn màn hình (Portal) */}
+      {aiOverlayNode}
 
       {/* Thanh điều hướng cố định đáy màn hình đồng bộ TV2 */}
       <BottomNavMobile
@@ -2148,6 +2677,7 @@ export default function MobileApp({ onLogout } = {}) {
           isSubModalOpen ||
           isCatalogFilterOpen ||
           isCartOpen ||
+          isAiOpen ||
           Boolean(mobileQrOrder)
         }
       />

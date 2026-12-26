@@ -582,17 +582,12 @@ export default function AuthPageMobile({ initialMode = 'login', onAuthSuccess })
             <div className="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-[#00666b] shadow-sm group-hover:scale-105 transition-transform shrink-0">
               <BookOpen className="w-[18px] h-[18px] text-[#00666b]" />
             </div>
-            <div className="flex flex-col leading-none">
-              <div className="flex items-center gap-1.5">
-                <span className="text-base sm:text-lg font-black text-white tracking-tight font-heading whitespace-nowrap">
-                  Thư viện
-                </span>
-                <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-white/20 text-white uppercase tracking-wider shrink-0">
-                  UTH
-                </span>
-              </div>
-              <span className="text-[10px] font-medium text-teal-100/90 tracking-tight hidden sm:inline mt-0.5">
-                Cổng sinh viên di động
+            <div className="flex items-center gap-1.5 leading-none">
+              <span className="text-base sm:text-lg font-black text-white tracking-tight font-heading whitespace-nowrap">
+                Thư viện
+              </span>
+              <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-white/20 text-white uppercase tracking-wider shrink-0">
+                UTH
               </span>
             </div>
           </Link>

@@ -29,7 +29,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import BookCard from "../components/common/BookCard";
+import { MobileBookCard } from "./BookListPageMobile";
 import BookCardSkeleton from "../components/common/BookCardSkeleton";
 import DataLoadError from "../components/common/DataLoadError";
 import RecommendationControls from "../components/common/RecommendationControls";
@@ -148,7 +148,7 @@ function matchCategoryGroup(bookCat = "", groupKey = "ALL") {
 
 export default function HomePage({
   onAddToCart,
-  onRemoveFromCart,
+  onRemoveFromCart: _onRemoveFromCart,
   onAddBatchToCart: _onAddBatchToCart,
   onViewDetail,
   cartItems = [],
@@ -261,59 +261,82 @@ export default function HomePage({
 
   // Đồng bộ tổng số đầu sách & số bản sách giống bản PC
   useEffect(() => {
-    let cancelled = false;
+    if (hasPreloadedBooks) return undefined;
     const sumCopies = (list) =>
       list.reduce(
         (sum, b) => sum + (Number(b.totalQuantity ?? b.quantity ?? 1) || 0),
         0,
       );
 
-    bookApi
-      .getBooks({ size: 50 })
+    let cancelled = false;
+    const req = bookApi.getBooks({ size: 50 });
+    Promise.resolve(req)
       .then((res) => {
-        if (
-          cancelled ||
-          !Array.isArray(res?.content) ||
-          res?.isFallback ||
-          res?.isOfflineFallback
-        ) {
-          return;
-        }
-        const totalTitles =
-          Number(res.totalElements ?? res.content.length) || res.content.length;
-        if (totalTitles <= res.content.length) {
-          setCatalogStats({
-            totalTitles,
-            totalCopies: sumCopies(res.content),
-          });
-        } else {
-          setCatalogStats((prev) => ({ ...prev, totalTitles }));
-          bookApi
-            .getBooks({ size: totalTitles })
-            .then((allRes) => {
-              if (
-                !cancelled &&
-                Array.isArray(allRes?.content) &&
-                !allRes?.isFallback &&
-                !allRes?.isOfflineFallback
-              ) {
-                setCatalogStats({
-                  totalTitles:
-                    Number(allRes.totalElements ?? allRes.content.length) ||
-                    totalTitles,
-                  totalCopies: sumCopies(allRes.content),
-                });
-              }
-            })
-            .catch(() => {});
+        if (cancelled) return;
+        const isFallback = Boolean(res?.isFallback || res?.isOfflineFallback);
+        const list = Array.isArray(res?.content) ? res.content : [];
+        setInternalBooks(
+          list.length > 0 ? list : isFallback ? mockPCBooks : [],
+        );
+        setInternalError("");
+        setInternalLoading(false);
+
+        if (list.length > 0 && !isFallback) {
+          const totalTitles = Number(res.totalElements ?? list.length) || list.length;
+          if (totalTitles <= list.length) {
+            setCatalogStats({
+              totalTitles,
+              totalCopies: sumCopies(list),
+            });
+          } else {
+            setCatalogStats((prev) => ({ ...prev, totalTitles }));
+            const allReq = bookApi.getBooks({ size: totalTitles });
+            if (allReq && typeof allReq.then === "function") {
+              allReq
+                .then((allRes) => {
+                  if (
+                    !cancelled &&
+                    Array.isArray(allRes?.content) &&
+                    !allRes?.isFallback &&
+                    !allRes?.isOfflineFallback
+                  ) {
+                    setCatalogStats({
+                      totalTitles:
+                        Number(allRes.totalElements ?? allRes.content.length) ||
+                        totalTitles,
+                      totalCopies: sumCopies(allRes.content),
+                    });
+                  }
+                })
+                .catch(() => {});
+            }
+          }
         }
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (!cancelled) {
+          setInternalError(err?.message || "Không thể tải danh sách tài liệu.");
+          setInternalBooks(mockPCBooks);
+          setInternalLoading(false);
+        }
+      });
 
     return () => {
       cancelled = true;
     };
-  }, [retryTick]);
+  }, [hasPreloadedBooks, retryTick]);
+
+  const effectiveCatalogStats = useMemo(() => {
+    if (!hasPreloadedBooks) return catalogStats;
+    const totalCopies = preloadedBooks.reduce(
+      (sum, b) => sum + (Number(b.totalQuantity ?? b.quantity ?? 1) || 0),
+      0,
+    );
+    return {
+      totalTitles: preloadedBooks.length,
+      totalCopies,
+    };
+  }, [hasPreloadedBooks, preloadedBooks, catalogStats]);
 
   const categoryStatNames = useMemo(
     () =>
@@ -348,34 +371,6 @@ export default function HomePage({
       notifyMessage(res.message);
     }
   };
-
-  // Chỉ tự fetch khi HomePage được mount độc lập (không truyền preloadedBooks từ MobileApp)
-  useEffect(() => {
-    if (hasPreloadedBooks) return undefined;
-    let cancelled = false;
-    bookApi
-      .getBooks({ size: 50 })
-      .then((res) => {
-        if (cancelled) return;
-        const isFallback = Boolean(res?.isFallback || res?.isOfflineFallback);
-        const list = Array.isArray(res?.content) ? res.content : [];
-        setInternalBooks(
-          list.length > 0 ? list : isFallback ? mockPCBooks : [],
-        );
-        setInternalError("");
-        setInternalLoading(false);
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setInternalError(err?.message || "Không thể tải danh sách tài liệu.");
-          setInternalBooks(mockPCBooks);
-          setInternalLoading(false);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [hasPreloadedBooks, retryTick]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -729,7 +724,7 @@ export default function HomePage({
               <span>
                 Số đầu sách:{" "}
                 <strong className="text-slate-900 tabular-nums">
-                  {catalogStats.totalTitles.toLocaleString("vi-VN")}
+                  {effectiveCatalogStats.totalTitles.toLocaleString("vi-VN")}
                 </strong>
               </span>
             </div>
@@ -738,7 +733,7 @@ export default function HomePage({
               <span>
                 Số bản sách:{" "}
                 <strong className="text-slate-900 tabular-nums">
-                  {catalogStats.totalCopies.toLocaleString("vi-VN")}
+                  {effectiveCatalogStats.totalCopies.toLocaleString("vi-VN")}
                 </strong>
               </span>
             </div>
@@ -785,7 +780,7 @@ export default function HomePage({
                   key={dept.category}
                   type="button"
                   onClick={() => triggerCategoryOpen(dept.category)}
-                  className={`${dept.theme.cardClass} rounded-xl p-2.5 sm:p-3 flex items-center gap-2.5 text-left w-full h-full transition-all shadow-2xs active:scale-[0.98] cursor-pointer group`}
+                  className={`${dept.theme.cardClass} rounded-xl p-2.5 sm:p-3 flex items-center gap-2.5 text-left w-full h-full transition-all shadow-sm active:scale-[0.98] cursor-pointer group`}
                 >
                   <div
                     className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg border ${dept.theme.iconBoxClass} flex items-center justify-center shrink-0`}
@@ -889,7 +884,11 @@ export default function HomePage({
 
           {/* Spotlight sách tiêu điểm */}
           {featuredBook && (
-            <div className="bg-gradient-to-br from-[#00363a] via-[#00474b] to-[#002b2e] rounded-2xl p-4 sm:p-5 text-white space-y-3 shadow-md">
+            <div
+              onClick={() => handleDetail(featuredBook)}
+              className="bg-gradient-to-br from-[#00363a] via-[#00474b] to-[#002b2e] rounded-2xl p-4 sm:p-5 text-white space-y-3 shadow-md cursor-pointer transition-colors hover:brightness-105"
+              title="Nhấn để xem chi tiết tài liệu"
+            >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider bg-white/15 text-teal-200 px-2.5 py-1 rounded-full inline-flex items-center gap-1">
                   <Sparkles className="w-3 h-3 text-amber-300" />
@@ -899,11 +898,10 @@ export default function HomePage({
 
               <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
                 <div
-                  onClick={() => handleDetail(featuredBook)}
                   style={{
                     backgroundColor: featuredBook.coverTheme?.bg || "#0f4c81",
                   }}
-                  className="w-24 h-32 sm:w-28 sm:h-36 rounded-r-md rounded-l-sm text-white p-2.5 flex flex-col justify-between shadow-xl relative shrink-0 cursor-pointer"
+                  className="w-24 h-32 sm:w-28 sm:h-36 rounded-r-md rounded-l-sm text-white p-2.5 flex flex-col justify-between shadow-xl relative shrink-0"
                 >
                   <div className="absolute inset-y-0 left-0 w-2 bg-black/25 rounded-l-sm border-r border-white/10" />
                   <p className="text-[8px] text-center text-white/90 truncate pl-1.5">
@@ -921,10 +919,7 @@ export default function HomePage({
                   <span className="text-[10px] font-bold text-teal-300 uppercase tracking-wide block">
                     {featuredBook.category}
                   </span>
-                  <h3
-                    onClick={() => handleDetail(featuredBook)}
-                    className="text-sm sm:text-base font-bold font-heading text-white cursor-pointer hover:text-teal-200"
-                  >
+                  <h3 className="text-sm sm:text-base font-bold font-heading text-white hover:text-teal-200">
                     {featuredBook.title}
                   </h3>
                   <p className="text-[11px] text-slate-300">
@@ -937,7 +932,10 @@ export default function HomePage({
                   <p className="text-[11px] text-teal-100/80 line-clamp-2">
                     {featuredBook.description}
                   </p>
-                  <div className="pt-2 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                  <div
+                    className="pt-2 flex items-center gap-2"
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     {(() => {
                       const isFeaturedBorrowed = borrowedBookIds.some(
                         (id) => String(id) === String(featuredBook.id),
@@ -951,54 +949,45 @@ export default function HomePage({
                       return (
                         <button
                           type="button"
-                          disabled={isFeaturedBorrowed || isFeaturedOutOfStock}
-                          onClick={() => {
-                            if (isFeaturedBorrowed || isFeaturedOutOfStock)
+                          disabled={
+                            isFeaturedBorrowed ||
+                            isFeaturedOutOfStock ||
+                            isFeaturedSelected
+                          }
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (
+                              isFeaturedBorrowed ||
+                              isFeaturedOutOfStock ||
+                              isFeaturedSelected
+                            ) {
                               return;
-                            if (isFeaturedSelected && onRemoveFromCart) {
-                              onRemoveFromCart(featuredBook);
-                            } else {
-                              handleAdd(featuredBook);
                             }
+                            handleAdd(featuredBook);
                           }}
-                          className={`flex-1 min-w-[130px] text-xs font-bold py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors ${
+                          className={`w-full sm:w-auto sm:min-w-[160px] text-xs font-bold py-2 px-4 rounded-xl flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors ${
                             isFeaturedBorrowed
                               ? "bg-amber-200/90 text-amber-950 cursor-not-allowed opacity-90"
                               : isFeaturedOutOfStock
                                 ? "bg-slate-300 text-slate-600 cursor-not-allowed"
-                                : isFeaturedSelected && onRemoveFromCart
-                                  ? "bg-rose-500 hover:bg-rose-600 text-white cursor-pointer"
+                                : isFeaturedSelected
+                                  ? "bg-emerald-100 text-emerald-900 border border-emerald-300 cursor-not-allowed"
                                   : "bg-amber-400 hover:bg-amber-300 text-slate-900 cursor-pointer"
                           }`}
                         >
-                          {isFeaturedSelected &&
-                          onRemoveFromCart &&
-                          !isFeaturedBorrowed ? (
-                            <X className="w-3.5 h-3.5 shrink-0" />
-                          ) : (
-                            <Check className="w-3.5 h-3.5 shrink-0" />
-                          )}
+                          <Check className="w-3.5 h-3.5 shrink-0" />
                           <span className="truncate">
                             {isFeaturedBorrowed
                               ? "Đang mượn / Đã đặt"
                               : isFeaturedOutOfStock
                                 ? "Tạm hết sách"
                                 : isFeaturedSelected
-                                  ? onRemoveFromCart
-                                    ? "Hủy chọn"
-                                    : "Đã trong giỏ"
+                                  ? "Đã trong giỏ"
                                   : "Thêm vào giỏ"}
                           </span>
                         </button>
                       );
                     })()}
-                    <button
-                      type="button"
-                      onClick={() => handleDetail(featuredBook)}
-                      className="px-3 py-2 bg-white/15 hover:bg-white/25 text-white text-xs font-semibold rounded-xl border border-white/15 cursor-pointer shrink-0 whitespace-nowrap"
-                    >
-                      Chi tiết
-                    </button>
                   </div>
                 </div>
               </div>
@@ -1018,7 +1007,7 @@ export default function HomePage({
                       key={book.id}
                       className="flex flex-col h-full [&>*]:h-full"
                     >
-                      <BookCard
+                      <MobileBookCard
                         book={book}
                         onAddToCart={handleAdd}
                         onViewDetail={(item) => handleDetail(item || book)}
@@ -1081,7 +1070,7 @@ export default function HomePage({
                       key={book.id}
                       className="flex flex-col h-full [&>*]:h-full"
                     >
-                      <BookCard
+                      <MobileBookCard
                         book={book}
                         onAddToCart={handleAdd}
                         onViewDetail={(item) => handleDetail(item || book)}
