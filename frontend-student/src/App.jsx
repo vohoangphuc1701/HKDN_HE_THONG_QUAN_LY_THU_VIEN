@@ -33,7 +33,7 @@ function MainAppSwitcher() {
   // chỉ mount DesktopApp (TV3) khi >= 768px và MobileApp (TV2) khi < 768px.
   // Tránh duplicate API calls, duplicate timers và tiết kiệm 50% DOM node.
   const isDesktop = useMediaQuery('(min-width: 768px)');
-  const requiresStudentAccount = ['/loans', '/history', '/checkout'].includes(
+  const requiresStudentAccount = ['/loans', '/history', '/checkout', '/profile'].includes(
     location.pathname
   );
 
@@ -53,6 +53,7 @@ function MainAppSwitcher() {
       <Route path="/loans" element={<DesktopApp />} />
       <Route path="/history" element={<DesktopApp />} />
       <Route path="/checkout" element={<DesktopApp />} />
+      <Route path="/profile" element={<DesktopApp />} />
       <Route path="/home" element={<Navigate to="/" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
