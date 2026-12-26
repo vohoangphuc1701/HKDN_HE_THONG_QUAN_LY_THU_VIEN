@@ -157,10 +157,46 @@ describe('BookListPageMobile Component (TV2 Mobile Web)', () => {
       'Sách hiện tạm hết bản khả dụng tại tất cả cơ sở.'
     );
 
-    // Compact mode disables out-of-stock button directly
+    // Compact mode disables out-of-stock button directly and has no Xem chi tiết / Chi tiết button
     fireEvent.click(screen.getByRole('button', { name: /Xem dạng danh sách gọn/i }));
     const outOfStockBtn = screen.getByRole('button', { name: /Hết bản khả dụng/i });
     expect(outOfStockBtn).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /Xem chi tiết|^Chi tiết$/i })).not.toBeInTheDocument();
+  });
+
+  it('opens detail on clicking book card in grid and compact modes without Xem chi tiết button, and stops propagation on Thêm vào giỏ', () => {
+    const onAddToCart = vi.fn();
+    const onViewDetail = vi.fn();
+
+    render(
+      <BookListPageMobile
+        books={mockPCBooks.slice(0, 2)}
+        cartItems={[]}
+        onAddToCart={onAddToCart}
+        onViewDetail={onViewDetail}
+      />
+    );
+
+    expect(screen.queryByRole('button', { name: /Xem chi tiết|^Chi tiết$/i })).not.toBeInTheDocument();
+
+    // Bấm vào ô thẻ sách (grid) mở chi tiết
+    fireEvent.click(screen.getByText(mockPCBooks[0].title));
+    expect(onViewDetail).toHaveBeenCalledWith(mockPCBooks[0]);
+
+    // Bấm nút Thêm vào giỏ không mở chi tiết
+    onViewDetail.mockClear();
+    const addBtns = screen.getAllByRole('button', { name: /Thêm vào giỏ/i });
+    fireEvent.click(addBtns[0]);
+    expect(onAddToCart).toHaveBeenCalledWith(mockPCBooks[0]);
+    expect(onViewDetail).not.toHaveBeenCalled();
+
+    // Chuyển sang compact mode: vẫn không có nút Chi tiết và bấm thẻ mở chi tiết
+    fireEvent.click(screen.getByRole('button', { name: /Xem dạng danh sách gọn/i }));
+    expect(screen.queryByRole('button', { name: /Xem chi tiết|^Chi tiết$/i })).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('heading', { level: 3, name: mockPCBooks[1].title })
+    );
+    expect(onViewDetail).toHaveBeenCalledWith(mockPCBooks[1]);
   });
 
   it('still calls bookApi.getBooks when preloadedBooks is passed and maps newest/available sorts to backend fields', async () => {

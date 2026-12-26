@@ -33,6 +33,7 @@ describe('AuthPageMobile Component (TV2 Mobile & Tablet)', () => {
     );
 
     expect(screen.getByText('Chào mừng bạn trở lại!')).toBeInTheDocument();
+    expect(screen.queryByText(/Cổng sinh viên di động/i)).not.toBeInTheDocument();
     expect(screen.getByText('2.000+')).toBeInTheDocument();
     expect(screen.getByLabelText(/Mã số sinh viên hoặc email/i)).toHaveAttribute(
       'autoCapitalize',

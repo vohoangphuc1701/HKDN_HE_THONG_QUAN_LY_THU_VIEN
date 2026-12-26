@@ -226,4 +226,44 @@ describe('HomePage Component (TV2 Mobile & Tablet)', () => {
     expect(screen.getByRole('button', { name: /Lý luận chính trị & Pháp luật/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Hàng hải & Khoa học hàng hải/i })).toBeInTheDocument();
   });
+
+  it('hides Chi tiết / Xem chi tiết and Hủy chọn buttons on Spotlight & book cards, opening detail on card click', () => {
+    const onViewDetail = vi.fn();
+    const onAddToCart = vi.fn();
+    const onRemoveFromCart = vi.fn();
+
+    render(
+      <HomePage
+        preloadedBooks={MOCK_API_BOOKS}
+        isLoadingBooks={false}
+        cartItems={[MOCK_API_BOOKS[0]]}
+        onAddToCart={onAddToCart}
+        onRemoveFromCart={onRemoveFromCart}
+        onViewDetail={onViewDetail}
+      />
+    );
+
+    // Không còn nút Chi tiết / Xem chi tiết / Hủy chọn
+    expect(screen.queryByRole('button', { name: /^Chi tiết$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Xem chi tiết/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Hủy chọn/i })).not.toBeInTheDocument();
+
+    // Ấn bản tiêu điểm đã trong giỏ hiển thị Đã trong giỏ (disabled)
+    const inCartButtons = screen.getAllByRole('button', { name: /Đã trong giỏ/i });
+    expect(inCartButtons.length).toBeGreaterThanOrEqual(1);
+    inCartButtons.forEach((btn) => expect(btn).toBeDisabled());
+
+    // Bấm vào toàn bộ khối Ấn bản tiêu điểm mở chi tiết sách
+    const spotlightLabel = screen.getByText('Ấn bản tiêu điểm');
+    fireEvent.click(spotlightLabel);
+    expect(onViewDetail).toHaveBeenCalledWith(MOCK_API_BOOKS[0]);
+    expect(onRemoveFromCart).not.toHaveBeenCalled();
+
+    // Bấm nút Thêm vào giỏ trên thẻ sách khác không kích hoạt mở chi tiết
+    onViewDetail.mockClear();
+    const addBtns = screen.getAllByRole('button', { name: /Thêm vào giỏ/i });
+    fireEvent.click(addBtns[0]);
+    expect(onAddToCart).toHaveBeenCalledTimes(1);
+    expect(onViewDetail).not.toHaveBeenCalled();
+  });
 });

@@ -255,4 +255,47 @@ describe("BookDetailPageMobile Component (TV2 Mobile & Tablet)", () => {
     fireEvent.click(outOfStockBtn);
     expect(onAddToCart).not.toHaveBeenCalled();
   });
+
+  it("renders related books via MobileBookCard without Xem chi tiết or Hủy chọn badge, and exposes Header AI button", () => {
+    const relatedBook = {
+      ...MOCK_BOOK,
+      id: 102,
+      title: "Hệ thống Phân tán Thực chiến",
+      code: "CNTT-HTPT-102",
+    };
+    bookApi.getBookById.mockResolvedValueOnce(MOCK_BOOK);
+    const onSelectBook = vi.fn();
+    const onOpenAi = vi.fn();
+
+    render(
+      <MemoryRouter>
+        <BookDetailPageMobile
+          book={MOCK_BOOK}
+          allBooks={[MOCK_BOOK, relatedBook]}
+          cartItems={[relatedBook]}
+          onBack={vi.fn()}
+          onAddToCart={vi.fn()}
+          onRemoveFromCart={vi.fn()}
+          onSelectBook={onSelectBook}
+          onOpenAi={onOpenAi}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.queryByRole("button", { name: /Xem chi tiết/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Hủy chọn Hệ thống Phân tán Thực chiến/i }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("heading", { level: 3, name: "Hệ thống Phân tán Thực chiến" }),
+    );
+    expect(onSelectBook).toHaveBeenCalledWith(relatedBook);
+
+    const aiBtn = screen.getByRole("button", { name: /Mở Trợ lý AI/i });
+    fireEvent.click(aiBtn);
+    expect(onOpenAi).toHaveBeenCalledTimes(1);
+  });
 });

@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowUp,
   BookOpen,
+  Bot,
   MapPin,
   Plus,
   Check,
@@ -21,7 +22,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import BookCard from "../components/common/BookCard";
+import { MobileBookCard } from "./BookListPageMobile";
 import { bookApi } from "../services/bookApi";
 import { MAX_BOOKS_PER_STUDENT } from "../services/borrowApi";
 import { getBookCampusQty, getCampusInfo } from "../utils/campusStock";
@@ -54,6 +55,7 @@ export default function BookDetailPage({
   isAlreadyBorrowed = false,
   borrowedBookIds = [],
   onOpenCart,
+  onOpenAi,
   allBooks = [],
   cartItems = [],
   onSelectBook,
@@ -424,6 +426,18 @@ export default function BookDetailPage({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          {onOpenAi && (
+            <button
+              type="button"
+              onClick={onOpenAi}
+              className="h-8 px-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs inline-flex items-center justify-center gap-1 shadow-sm active:scale-95 transition-all cursor-pointer"
+              title="Trợ lý ảo AI Thư viện UTH"
+              aria-label="Mở Trợ lý AI"
+            >
+              <Bot className="w-4 h-4 shrink-0" />
+              <span>AI</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={handleShare}
@@ -1059,7 +1073,7 @@ export default function BookDetailPage({
                 );
                 return (
                   <div key={relBook.id} className="relative h-full">
-                    <BookCard
+                    <MobileBookCard
                       book={relBook}
                       onAddToCart={handleSafeRelatedAddToCart}
                       onViewDetail={(item) =>
@@ -1069,17 +1083,6 @@ export default function BookDetailPage({
                       isAlreadyBorrowed={isRelBorrowed}
                       viewMode="grid"
                     />
-                    {isSelected && !isRelBorrowed && onRemoveFromCart && (
-                      <button
-                        type="button"
-                        onClick={() => onRemoveFromCart(relBook)}
-                        className="absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1 px-2 py-1 rounded-full bg-rose-600/95 hover:bg-rose-700 text-white text-[10px] font-bold shadow-sm cursor-pointer"
-                        aria-label={`Hủy chọn ${relBook.title}`}
-                      >
-                        <X className="w-3 h-3" />
-                        <span>Hủy chọn</span>
-                      </button>
-                    )}
                   </div>
                 );
               })}
