@@ -586,7 +586,7 @@ export default function CartDrawerMobile({
     if (isQuotaExceeded) {
       setErrorMsg(
         remainingQuota > 0
-          ? `Vượt hạn mức tối đa ${maxSlots} cuốn (BR01): đang mượn ${activeBorrowCount} + chuẩn bị mượn ${selectedCount} = ${projectedTotal}/${maxSlots}. Vui lòng bỏ tích bớt ${exceededBy} cuốn!`
+          ? `Vượt hạn mức tối đa ${maxSlots} cuốn: đang mượn ${activeBorrowCount} + chuẩn bị mượn ${selectedCount} = ${projectedTotal}/${maxSlots}. Vui lòng bỏ tích bớt ${exceededBy} cuốn!`
           : `Bạn đã đạt tối đa ${activeBorrowCount}/${maxSlots} cuốn đang mượn/đặt. Không thể tạo thêm đơn mượn.`,
       );
       return;
@@ -634,8 +634,8 @@ export default function CartDrawerMobile({
       orderSeqRef.current += 1;
       const orderCode = res?.orderCode || `DH-UTH-2026-${orderSeqRef.current}`;
       const formattedDueDate = res?.expectedDueDate
-        ? `${String(res.expectedDueDate).slice(0, 10).split("-").reverse().join("/")} (45 ngày - BR02)`
-        : "45 ngày kể từ khi nhận sách tại quầy (BR02)";
+        ? `${String(res.expectedDueDate).slice(0, 10).split("-").reverse().join("/")} (45 ngày)`
+        : "45 ngày kể từ khi nhận sách tại quầy";
       const newOrder = {
         code: orderCode,
         orderCode,
@@ -727,7 +727,7 @@ export default function CartDrawerMobile({
                         : `Tối đa ${maxSlots} cuốn/đợt · Miễn phí cho sinh viên UTH`
                       : remainingSlots > 0
                         ? `Đang mượn ${activeBorrowCount} + chọn ${selectedCount} · Còn ${remainingSlots} cuốn`
-                        : `Đã đạt hạn mức tối đa ${maxSlots} cuốn (Quy định BR01)`}
+                        : `Đã đạt hạn mức tối đa ${maxSlots} cuốn (Quy định thư viện)`}
                 </p>
               </div>
             </div>
@@ -964,7 +964,7 @@ export default function CartDrawerMobile({
                     <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                     <div>
                       <strong className="block text-rose-900">
-                        Vượt hạn mức {maxSlots} cuốn (BR01) — Đã chặn mượn sách!
+                        Vượt hạn mức {maxSlots} cuốn — Đã chặn mượn sách!
                       </strong>
                       <p className="text-rose-800 leading-snug mt-0.5">
                         {remainingQuota > 0
@@ -1423,7 +1423,7 @@ export default function CartDrawerMobile({
                     <span>Ngày hẹn đến quầy</span>
                   </span>
                   <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
-                    Giữ đơn 48h (BR05)
+                    Giữ đơn 48h
                   </span>
                 </div>
 
@@ -1588,7 +1588,7 @@ export default function CartDrawerMobile({
                     </p>
                     <p>
                       • Đơn tự động hủy để hoàn kho nếu quá 48h không đến nhận
-                      (BR05).
+.
                     </p>
                   </div>
                 )}

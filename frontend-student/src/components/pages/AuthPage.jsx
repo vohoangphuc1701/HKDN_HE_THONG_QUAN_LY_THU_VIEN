@@ -1390,7 +1390,7 @@ export default function AuthPage({ initialMode = "login", onAuthSuccess }) {
                   </strong>
                   <p className="text-slate-600 mt-0.5 leading-relaxed">
                     Xuất trình mã QR trên phiếu mượn tại quầy thủ thư để nhận
-                    sách. Đơn đặt trước được giữ trong 48h (BR05).
+                    sách. Đơn đặt trước được giữ trong 48h.
                   </p>
                 </div>
               </div>
@@ -1543,13 +1543,13 @@ export default function AuthPage({ initialMode = "login", onAuthSuccess }) {
             <div className="overflow-y-auto space-y-3.5 text-xs text-slate-600 leading-relaxed pr-2">
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 space-y-1">
                 <h4 className="font-bold text-slate-900 text-sm">
-                  1. Quy định mượn tài liệu (BR01 - BR05)
+                  1. Quy định mượn tài liệu
                 </h4>
                 <p>
                   Sinh viên được mượn tối đa 20 cuốn giáo trình trong thời hạn
-                  45 ngày (BR02). Được gia hạn trực tuyến tối đa 1 lần, mỗi lần
-                  thêm 45 ngày (BR03). Đơn đặt mượn trước được giữ tại quầy
-                  trong 48h (BR05).
+                  45 ngày. Được gia hạn trực tuyến tối đa 1 lần, mỗi lần
+                  thêm 45 ngày. Đơn đặt mượn trước được giữ tại quầy
+                  trong 48h.
                 </p>
               </div>
 
@@ -1559,7 +1559,7 @@ export default function AuthPage({ initialMode = "login", onAuthSuccess }) {
                 </h4>
                 <p>
                   Sinh viên có trách nhiệm bảo quản nguyên vẹn mã vạch, bìa và
-                  trang sách. Phí phạt trả trễ hạn là 5.000đ/cuốn/ngày (BR04).
+                  trang sách. Phí phạt trả trễ hạn là 5.000đ/cuốn/ngày.
                 </p>
               </div>
 

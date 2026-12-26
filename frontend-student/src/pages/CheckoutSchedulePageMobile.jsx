@@ -693,7 +693,7 @@ export default function CheckoutSchedulePageMobile({
             "Bạn đang có sách quá hạn chưa đóng phạt. Vui lòng quét QR đóng phạt trước!"
           : isQuotaExceeded
             ? remainingQuota > 0
-              ? `Vượt hạn mức tối đa ${maxSlots} cuốn (BR01): đang mượn ${activeBorrowCount} + chọn ${bookCount} = ${projectedTotal}/${maxSlots}. Vui lòng bỏ tích bớt ${exceededBy} cuốn!`
+              ? `Vượt hạn mức tối đa ${maxSlots} cuốn: đang mượn ${activeBorrowCount} + chọn ${bookCount} = ${projectedTotal}/${maxSlots}. Vui lòng bỏ tích bớt ${exceededBy} cuốn!`
               : `Bạn đã đạt tối đa ${activeBorrowCount}/${maxSlots} cuốn đang mượn/đặt. Vui lòng hoàn trả bớt sách trước khi mượn mới.`
             : noSlotAvailableForDate
               ? `Đã hết ca tiếp nhận trong ngày tại ${campusObj.name}, vui lòng chọn ngày khác.`
@@ -725,8 +725,8 @@ export default function CheckoutSchedulePageMobile({
       effectivePickupDate > maxReturnDateInfo.iso
     ) {
       const msg = maxReturnDateInfo.hasOverdue
-        ? `Có sách đã quá hạn — vui lòng đặt lịch trả trong vòng 3 ngày tới (tối đa ${maxReturnDateInfo.vi}) theo quy định BR06!`
-        : `Ngày hẹn trả không được vượt quá hạn trả (${maxReturnDateInfo.vi}) theo quy định BR06!`;
+        ? `Có sách đã quá hạn — vui lòng đặt lịch trả trong vòng 3 ngày tới (tối đa ${maxReturnDateInfo.vi}) theo quy định thư viện!`
+        : `Ngày hẹn trả không được vượt quá hạn trả (${maxReturnDateInfo.vi}) theo quy định thư viện!`;
       setErrorMessage(msg);
       if (onShowToast) onShowToast(msg);
       return;
@@ -813,8 +813,8 @@ export default function CheckoutSchedulePageMobile({
         ? getCampusInfo(enforcedReturnCampus)
         : campusObj;
     const formattedDueDate = expectedDueDate
-      ? `${String(expectedDueDate).slice(0, 10).split("-").reverse().join("/")} (45 ngày - BR02)`
-      : "45 ngày kể từ khi nhận sách tại quầy (BR02)";
+      ? `${String(expectedDueDate).slice(0, 10).split("-").reverse().join("/")} (45 ngày)`
+      : "45 ngày kể từ khi nhận sách tại quầy";
     const order = {
       mode: isReturn ? "return" : "pickup",
       code: generatedCode || fallbackCode,
@@ -1131,7 +1131,7 @@ export default function CheckoutSchedulePageMobile({
         {/* Badge BR05 */}
         {!isReturn && (
           <span className="shrink-0 text-[10px] font-bold text-amber-900 bg-amber-300 px-2 py-0.5 rounded-full">
-            Giữ 48h (BR05)
+            Giữ 48h
           </span>
         )}
       </header>
@@ -1190,7 +1190,7 @@ export default function CheckoutSchedulePageMobile({
                   <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                   <div>
                     <strong className="block text-rose-900">
-                      Vượt hạn mức {maxSlots} cuốn (BR01) — Đã chặn mượn sách!
+                      Vượt hạn mức {maxSlots} cuốn — Đã chặn mượn sách!
                     </strong>
                     <p className="text-rose-800 leading-snug mt-0.5">
                       {remainingQuota > 0
@@ -1487,12 +1487,12 @@ export default function CheckoutSchedulePageMobile({
             </h2>
             {!isReturn ? (
               <span className="text-[10px] text-amber-700 font-bold bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-                Giữ đơn 48h (BR05)
+                Giữ đơn 48h
               </span>
             ) : maxReturnDateInfo.vi ? (
               <span className="text-[10px] text-rose-700 font-bold bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
-                Tối đa {maxReturnDateInfo.vi} (BR06
-                {maxReturnDateInfo.hasOverdue ? " · +3 ngày" : ""})
+                Tối đa {maxReturnDateInfo.vi}
+                {maxReturnDateInfo.hasOverdue ? " · +3 ngày" : ""}
               </span>
             ) : null}
           </div>
@@ -1523,14 +1523,14 @@ export default function CheckoutSchedulePageMobile({
               <p className="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
                 <Info className="w-3 h-3 shrink-0" />
                 Đặt lịch trong vòng 7 ngày tới; đơn giữ quầy 48h kể từ giờ hẹn
-                (BR05).
+.
               </p>
             ) : maxReturnDateInfo.vi ? (
               <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-0.5">
                 <Info className="w-3 h-3 shrink-0" />
                 {maxReturnDateInfo.hasOverdue
-                  ? `Có sách đã quá hạn — theo quy định BR06, vui lòng đặt lịch mang trả trong vòng 3 ngày tới (tối đa ${maxReturnDateInfo.vi}).`
-                  : `Theo quy định BR06, ngày hẹn trả sớm không được vượt quá hạn trả ${maxReturnDateInfo.vi}.`}
+                  ? `Có sách đã quá hạn — theo quy định thư viện, vui lòng đặt lịch mang trả trong vòng 3 ngày tới (tối đa ${maxReturnDateInfo.vi}).`
+                  : `theo quy định thư viện, ngày hẹn trả sớm không được vượt quá hạn trả ${maxReturnDateInfo.vi}.`}
               </p>
             ) : null}
           </div>
@@ -1717,15 +1717,15 @@ export default function CheckoutSchedulePageMobile({
                   vào khay chờ trước giờ bạn tới.
                 </li>
                 <li>
-                  • <strong>Thời hạn mượn (BR02):</strong> 45 ngày kể từ khi
+                  • <strong>Thời hạn mượn:</strong> 45 ngày kể từ khi
                   nhận tại quầy.
                 </li>
                 <li>
-                  • <strong>Bảo lưu đơn (BR05):</strong> Hủy tự động & phục hồi
+                  • <strong>Bảo lưu đơn:</strong> Hủy tự động & phục hồi
                   kho sau 48h không đến lấy.
                 </li>
                 <li>
-                  • <strong>Gia hạn (BR03):</strong> Tối đa 1 lần (+45 ngày/lần)
+                  • <strong>Gia hạn:</strong> Tối đa 1 lần (+45 ngày/lần)
                   trực tuyến hoặc tại quầy.
                 </li>
               </>
@@ -1736,15 +1736,15 @@ export default function CheckoutSchedulePageMobile({
                   nhận trong dưới 30 giây.
                 </li>
                 <li>
-                  • <strong>Phí trễ hạn (BR04):</strong> 5.000 VNĐ / ngày /
+                  • <strong>Phí trễ hạn:</strong> 5.000 VNĐ / ngày /
                   cuốn, tính tự động trên hệ thống.
                 </li>
                 <li>
-                  • <strong>Hẹn trả (BR06):</strong> Ngày hẹn trả không vượt quá
+                  • <strong>Hẹn trả:</strong> Ngày hẹn trả không vượt quá
                   hạn trả; phiếu có hiệu lực hết ngày hẹn.
                 </li>
                 <li>
-                  • <strong>Phong tỏa (BR01):</strong> Tài khoản bị khóa mượn
+                  • <strong>Phong tỏa:</strong> Tài khoản bị khóa mượn
                   mới nếu còn phí phạt chưa thanh toán.
                 </li>
               </>

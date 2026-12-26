@@ -47,7 +47,7 @@ describe('LoanHistoryTableViewPC Component (TV3 Desktop Web)', () => {
     expect(screen.getByText('100%')).toBeInTheDocument();
     expect(screen.queryByText(/Infinity/i)).not.toBeInTheDocument();
     expect(screen.getByText(/25\.000 đ/)).toBeInTheDocument();
-    expect(screen.getByText('Cần nộp phạt (BR01)')).toBeInTheDocument();
+    expect(screen.getByText('Cần nộp phạt')).toBeInTheDocument();
   });
 
   it('không hiển thị hồ sơ mẫu khi API trả danh sách rỗng', async () => {

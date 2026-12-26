@@ -1546,7 +1546,7 @@ export default function AuthPageMobile({ initialMode = 'login', onAuthSuccess })
                 <div>
                   <strong className="block text-slate-900 font-bold">Quét QR nhận sách trong 48h</strong>
                   <p className="text-slate-600 mt-0.5 leading-relaxed">
-                    Đưa mã QR trên điện thoại cho thủ thư quầy Pick &amp; Go để nhận sách ngay (BR05).
+                    Đưa mã QR trên điện thoại cho thủ thư quầy Pick &amp; Go để nhận sách ngay.
                   </p>
                 </div>
               </div>
@@ -1717,16 +1717,16 @@ export default function AuthPageMobile({ initialMode = 'login', onAuthSuccess })
             <div className="overflow-y-auto space-y-3 text-xs text-slate-600 leading-relaxed pr-1">
               <div className="p-3.5 bg-[#f4f8f7] rounded-2xl border border-teal-100 space-y-1">
                 <h4 className="font-bold text-slate-900 text-sm">
-                  1. Định mức mượn tài liệu (BR01 - BR05)
+                  1. Định mức mượn tài liệu
                 </h4>
                 <p>
-                  Sinh viên được mượn tối đa <strong className="tabular-nums">20</strong> cuốn trong <strong className="tabular-nums">45</strong> ngày (BR02), gia hạn trực tuyến tối đa <strong className="tabular-nums">1</strong> lần, mỗi lần thêm <strong className="tabular-nums">45</strong> ngày (BR03). Đơn đặt trước được giữ tại quầy <strong className="tabular-nums">48h</strong> (BR05).
+                  Sinh viên được mượn tối đa <strong className="tabular-nums">20</strong> cuốn trong <strong className="tabular-nums">45</strong> ngày, gia hạn trực tuyến tối đa <strong className="tabular-nums">1</strong> lần, mỗi lần thêm <strong className="tabular-nums">45</strong> ngày. Đơn đặt trước được giữ tại quầy <strong className="tabular-nums">48h</strong>.
                 </p>
               </div>
               <div className="p-3.5 bg-[#f4f8f7] rounded-2xl border border-teal-100 space-y-1">
                 <h4 className="font-bold text-slate-900 text-sm">2. Bảo quản học liệu chung</h4>
                 <p>
-                  Giữ nguyên vẹn mã vạch định danh và trang sách. Phí trả trễ hạn áp dụng <strong className="tabular-nums">5.000đ</strong>/cuốn/ngày (BR04).
+                  Giữ nguyên vẹn mã vạch định danh và trang sách. Phí trả trễ hạn áp dụng <strong className="tabular-nums">5.000đ</strong>/cuốn/ngày.
                 </p>
               </div>
               <div className="p-3.5 bg-[#f4f8f7] rounded-2xl border border-teal-100 space-y-1">
