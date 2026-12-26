@@ -1,4 +1,5 @@
 import React from "react";
+import { MemoryRouter } from "react-router-dom";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import BookDetailPageMobile from "../pages/BookDetailPageMobile";
@@ -47,11 +48,13 @@ describe("BookDetailPageMobile Component (TV2 Mobile & Tablet)", () => {
     });
 
     render(
-      <BookDetailPageMobile
-        book={MOCK_BOOK}
-        onBack={vi.fn()}
-        onAddToCart={vi.fn()}
-      />,
+      <MemoryRouter>
+        <BookDetailPageMobile
+          book={MOCK_BOOK}
+          onBack={vi.fn()}
+          onAddToCart={vi.fn()}
+        />
+      </MemoryRouter>,
     );
 
     expect(
@@ -89,23 +92,30 @@ describe("BookDetailPageMobile Component (TV2 Mobile & Tablet)", () => {
     expect(screen.getByText(/Tạm hết tại cơ sở này/i)).toBeInTheDocument();
     expect(screen.getAllByText(/CNTT-KTPM-101/i).length).toBeGreaterThan(0);
 
-    const reviewsTab = screen.getByRole("button", { name: /Đánh giá/i });
-    fireEvent.click(reviewsTab);
-    expect(reviewsTab.className).toContain("bg-white");
+    expect(
+      screen.queryByRole("button", { name: /Đánh giá/i }),
+    ).not.toBeInTheDocument();
   });
 
-  it("handles Thêm giỏ mượn, Mượn ngay, and toggles Bookmark in localStorage", async () => {
+  it("handles Thêm giỏ mượn, Mượn ngay, and toggles Bookmark for authenticated user", async () => {
     bookApi.getBookById.mockResolvedValueOnce(MOCK_BOOK);
+    localStorage.setItem("token", "test-jwt");
+    localStorage.setItem(
+      "user",
+      JSON.stringify({ id: 99, username: "000000000001", fullName: "Test Student" }),
+    );
     const onAddToCart = vi.fn();
     const onOpenCart = vi.fn();
 
     render(
-      <BookDetailPageMobile
-        book={MOCK_BOOK}
-        onBack={vi.fn()}
-        onAddToCart={onAddToCart}
-        onOpenCart={onOpenCart}
-      />,
+      <MemoryRouter>
+        <BookDetailPageMobile
+          book={MOCK_BOOK}
+          onBack={vi.fn()}
+          onAddToCart={onAddToCart}
+          onOpenCart={onOpenCart}
+        />
+      </MemoryRouter>,
     );
 
     const addCartBtn = screen.getByRole("button", { name: /Thêm giỏ mượn/i });
@@ -123,13 +133,13 @@ describe("BookDetailPageMobile Component (TV2 Mobile & Tablet)", () => {
     fireEvent.click(bookmarkBtn);
 
     const saved = JSON.parse(
-      localStorage.getItem("uth_mobile_bookmarks") || "[]",
+      localStorage.getItem("uth_bookmarks_99") || "[]",
     );
     expect(saved).toContain(101);
 
     fireEvent.click(bookmarkBtn);
     const updated = JSON.parse(
-      localStorage.getItem("uth_mobile_bookmarks") || "[]",
+      localStorage.getItem("uth_bookmarks_99") || "[]",
     );
     expect(updated).not.toContain(101);
   });
@@ -145,11 +155,13 @@ describe("BookDetailPageMobile Component (TV2 Mobile & Tablet)", () => {
     });
 
     const { unmount } = render(
-      <BookDetailPageMobile
-        book={MOCK_BOOK}
-        onBack={vi.fn()}
-        onAddToCart={vi.fn()}
-      />,
+      <MemoryRouter>
+        <BookDetailPageMobile
+          book={MOCK_BOOK}
+          onBack={vi.fn()}
+          onAddToCart={vi.fn()}
+        />
+      </MemoryRouter>,
     );
 
     const shareBtn = screen.getByRole("button", { name: /Chia sẻ tài liệu/i });
@@ -178,11 +190,13 @@ describe("BookDetailPageMobile Component (TV2 Mobile & Tablet)", () => {
     });
 
     render(
-      <BookDetailPageMobile
-        book={MOCK_BOOK}
-        onBack={vi.fn()}
-        onAddToCart={vi.fn()}
-      />,
+      <MemoryRouter>
+        <BookDetailPageMobile
+          book={MOCK_BOOK}
+          onBack={vi.fn()}
+          onAddToCart={vi.fn()}
+        />
+      </MemoryRouter>,
     );
 
     fireEvent.click(screen.getByRole("button", { name: /Chia sẻ tài liệu/i }));
@@ -197,11 +211,13 @@ describe("BookDetailPageMobile Component (TV2 Mobile & Tablet)", () => {
     bookApi.getBookById.mockResolvedValueOnce(customShelfBook);
 
     render(
-      <BookDetailPageMobile
-        book={customShelfBook}
-        onBack={vi.fn()}
-        onAddToCart={vi.fn()}
-      />,
+      <MemoryRouter>
+        <BookDetailPageMobile
+          book={customShelfBook}
+          onBack={vi.fn()}
+          onAddToCart={vi.fn()}
+        />
+      </MemoryRouter>,
     );
 
     fireEvent.click(screen.getByRole("button", { name: /Bản sao/i }));
@@ -219,11 +235,13 @@ describe("BookDetailPageMobile Component (TV2 Mobile & Tablet)", () => {
     const onAddToCart = vi.fn();
 
     render(
-      <BookDetailPageMobile
-        book={outOfStockBook}
-        onBack={vi.fn()}
-        onAddToCart={onAddToCart}
-      />,
+      <MemoryRouter>
+        <BookDetailPageMobile
+          book={outOfStockBook}
+          onBack={vi.fn()}
+          onAddToCart={onAddToCart}
+        />
+      </MemoryRouter>,
     );
 
     expect(

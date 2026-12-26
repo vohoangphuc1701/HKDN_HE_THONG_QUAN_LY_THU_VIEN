@@ -895,9 +895,6 @@ export default function HomePage({
                   <Sparkles className="w-3 h-3 text-amber-300" />
                   <span>Ấn bản tiêu điểm</span>
                 </span>
-                <span className="text-xs font-bold text-amber-300 bg-black/30 px-2 py-0.5 rounded-md">
-                  ★ {featuredBook.rating || "4.9"}
-                </span>
               </div>
 
               <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
@@ -1189,7 +1186,7 @@ export default function HomePage({
         <aside
           role="status"
           aria-live="polite"
-          className="fixed top-20 inset-x-4 sm:inset-x-auto sm:right-6 z-[60] sm:max-w-sm bg-slate-900/95 text-white p-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-2.5 text-xs font-bold select-none"
+          className="fixed top-20 inset-x-4 sm:inset-x-auto sm:right-6 z-[10050] sm:max-w-sm bg-slate-900/95 text-white p-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-2.5 text-xs font-bold select-none"
         >
           <div className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
             <Check className="w-3.5 h-3.5 stroke-[2.5]" />
