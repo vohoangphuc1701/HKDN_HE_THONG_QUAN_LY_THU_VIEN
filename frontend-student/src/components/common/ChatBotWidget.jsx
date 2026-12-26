@@ -18,11 +18,11 @@ import { QUICK_SUGGESTIONS, BOT_NAME } from '../../data/chatbotKnowledge';
 const BUTTON_SIZE = 58; // Đường kính nút tròn (px)
 const PADDING = 20; // Khoảng cách an toàn so với mép màn hình
 const SOURCE_LABELS = {
-  ai: 'AI dựa trên danh mục đã xác minh',
-  instant: 'Kho tri thức thư viện',
-  personal: 'Dữ liệu tài khoản đã đăng nhập',
-  fallback: 'Chế độ dự phòng',
-  guardrail: 'Phạm vi hỗ trợ thư viện',
+  ai: 'Trợ lý AI',
+  instant: 'Hướng dẫn nhanh',
+  personal: 'Tài khoản của bạn',
+  fallback: 'Trả lời ngoại tuyến',
+  guardrail: 'Phạm vi hỗ trợ',
 };
 
 const createLocalRequestId = () =>
@@ -32,7 +32,7 @@ const createLocalRequestId = () =>
 const createWelcomeMessage = () => ({
   id: 'welcome',
   role: 'model',
-  text: `Dạ chào bạn! 👋 Mình là **${BOT_NAME}**.\n\nMình có thể hỗ trợ bạn tra cứu kho sách 12 chuyên ngành UTH (Kệ A1–D3), kiểm tra sách đang mượn / đơn đặt Pick & Go / phiếu hẹn trả / nợ phạt, giải đáp quy định BR01–BR08 và thông tin 3 cơ sở đào tạo.\n\nBạn đang cần hỗ trợ điều gì hôm nay?`,
+  text: `Chào bạn! 👋 Mình là **${BOT_NAME}**.\n\nHỏi mình nhanh về tìm sách, giờ mở cửa, mượn trả, gia hạn hoặc tiền phạt nhé.`,
   timestamp: new Date(),
 });
 
@@ -60,10 +60,9 @@ export default function ChatBotWidget({ onNavigateToBook, onNavigateToTab }) {
   const [position, setPosition] = useState(() => {
     if (typeof window === 'undefined') return null;
     const isTabletOrDesktop = window.innerWidth >= 768;
-    const hasFloatingCartBar = window.innerWidth >= 1024;
     return {
       x: isTabletOrDesktop ? window.innerWidth - BUTTON_SIZE - PADDING - 8 : PADDING + 12,
-      y: Math.max(PADDING, window.innerHeight - BUTTON_SIZE - PADDING - (hasFloatingCartBar ? 92 : 12)),
+      y: Math.max(PADDING, window.innerHeight - BUTTON_SIZE - PADDING - 12),
     };
   });
   const [isDragging, setIsDragging] = useState(false);
@@ -532,12 +531,12 @@ export default function ChatBotWidget({ onNavigateToBook, onNavigateToTab }) {
                         </p>
                         {msg.feedbackStatus === 'sent' ? (
                           <p className="mt-1 text-[10px] text-emerald-700" role="status">
-                            Cảm ơn bạn đã đánh giá câu trả lời.
+                            Cảm ơn bạn đã góp ý!
                           </p>
                         ) : (
                           <div className="mt-1 flex items-center gap-2">
                             <span className="text-[10px] text-slate-500">
-                              Câu trả lời này hữu ích?
+                              Hữu ích không?
                             </span>
                             <button
                               type="button"
@@ -580,7 +579,7 @@ export default function ChatBotWidget({ onNavigateToBook, onNavigateToTab }) {
             {isLoading && (
               <div className="flex items-center gap-2 text-slate-500 bg-white border border-teal-100 rounded-2xl px-4 py-2.5 w-fit shadow-xs">
                 <Bot className="w-4 h-4 text-[#00666B] animate-spin" />
-                <span className="text-[11px] font-medium text-slate-600">Thủ thư số đang soạn câu trả lời...</span>
+                <span className="text-[11px] font-medium text-slate-600">Đang trả lời...</span>
                 <span className="flex gap-1 ml-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#00666B] animate-bounce" />
                   <span className="w-1.5 h-1.5 rounded-full bg-[#00666B] animate-bounce [animation-delay:0.2s]" />

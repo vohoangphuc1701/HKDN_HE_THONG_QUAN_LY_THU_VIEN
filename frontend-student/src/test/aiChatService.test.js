@@ -212,6 +212,6 @@ describe('aiChatService (Đồng bộ RAG & Hệ thống UTH)', () => {
 
     const reply = await sendMessageToAI([], 'Phạt trễ hạn bao nhiêu tiền?');
     expect(reply.text).toContain('5.000 VNĐ');
-    expect(reply.text).toContain('BR04');
+    expect(reply.text).not.toContain('BR04');
   });
 });
